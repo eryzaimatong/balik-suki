@@ -1,0 +1,13 @@
+cost / benefit ratio,rule,contacted,returners reached,net gain (repeat purchases),"net gain per 1,000 customers"
+0.02,contact if calibrated p >= ratio,9735,694,499.29999999999995,31.262914031682424
+0.02,contact everyone,15971,910,590.5799999999999,36.978273120030046
+0.02,"R-F ranking, same number contacted",9735,689,494.29999999999995,30.94984659695698
+0.05,contact if calibrated p >= ratio,3638,408,226.1,14.156909398284391
+0.05,contact everyone,15971,910,111.44999999999993,6.9782731200300505
+0.05,"R-F ranking, same number contacted",3638,417,235.1,14.720430780790181
+0.1,contact if calibrated p >= ratio,1116,210,98.39999999999999,6.1611671153966565
+0.1,contact everyone,15971,910,-687.1000000000001,-43.021726879969954
+0.1,"R-F ranking, same number contacted",1116,203,91.39999999999999,5.7228727067810405
+0.15,contact if calibrated p >= ratio,643,155,58.55,3.6660196606349005
+0.15,contact everyone,15971,910,-1485.65,-93.02172687996996
+0.15,"R-F ranking, same number contacted",643,143,46.55,2.9146578172938447

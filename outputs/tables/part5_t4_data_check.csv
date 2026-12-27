@@ -1,0 +1,3 @@
+window,returners,parameters,EPV (returners / parameters),EPV >= 10,returners >= 500,Data Check
+Training,638,18,35.4,True,True,PASS
+Test,910,18,50.6,True,True,PASS

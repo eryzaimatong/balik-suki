@@ -1,0 +1,4 @@
+model,settings tried,best by forward validation,forward PR-AUC of that setting,CV-chosen setting,forward PR-AUC of CV-chosen,rank of CV-chosen setting,same setting
+LR,4,{'C': '0.01'},0.15553507093707025,{'C': '0.01'},0.15553507093707025,1 of 4,True
+RF,12,"{'max_depth': '10', 'min_samples_leaf': '20'}",0.131755456382814,"{'max_depth': '10', 'min_samples_leaf': '20'}",0.131755456382814,1 of 12,True
+GB,12,"{'learning_rate': '0.03', 'max_leaf_nodes': '7', 'min_samples_leaf': '100'}",0.13196058551517217,"{'learning_rate': '0.03', 'max_leaf_nodes': '7', 'min_samples_leaf': '100'}",0.13196058551517217,1 of 12,True

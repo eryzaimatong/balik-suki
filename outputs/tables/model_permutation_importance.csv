@@ -1,0 +1,33 @@
+model,feature,PR-AUC drop (mean),sd,drop > 2 sd
+Logistic Regression,Recency (days),0.05303840680826381,0.005753809109479411,True
+Logistic Regression,Frequency (occasions),0.07077120703879965,0.002475050423320242,True
+Logistic Regression,Monetary value (PHP),-0.0004835699894350685,0.001296294681122707,False
+Logistic Regression,Average order value (PHP),0.0038965328665179016,0.0010364561592051372,True
+Logistic Regression,Tenure (days),0.0025784955910633763,0.0016361093930225626,False
+Logistic Regression,Share of late deliveries,0.0027009385746533054,0.0012213291873898176,True
+Logistic Regression,Share of LIVE orders,0.0010700178193156875,0.0006308579010596356,False
+Logistic Regression,Late delivery (last occasion),-6.099403225933627e-05,0.00011943214811822704,False
+Logistic Regression,Late processing (last occasion),5.317426114981316e-08,0.00033100591719620163,False
+Logistic Regression,Pre-order (last occasion),0.0015042375865730615,0.001547413718382603,False
+Logistic Regression,Prior return or refund,-4.31876819843006e-05,6.699579086610384e-05,False
+Logistic Regression,Cash on delivery (last occasion),0.0014576821677747616,0.0006419154220553551,True
+Logistic Regression,High seller discount (last occasion),0.0002563992392240413,0.0006318896904298747,False
+Logistic Regression,LIVE (last occasion),0.0003711188432609314,0.00020396458429115067,False
+Logistic Regression,Creator order,4.1511967534554885e-05,4.0097090786964215e-05,False
+Logistic Regression,Region group,0.0003462116856370869,0.0006046628741167521,False
+Random Forest,Recency (days),0.0583236421407064,0.004739448090855657,True
+Random Forest,Frequency (occasions),0.05131207697967685,0.00414833192930918,True
+Random Forest,Monetary value (PHP),0.026534173589318956,0.00318519444151436,True
+Random Forest,Average order value (PHP),-0.005884048407415697,0.0014938357956458422,False
+Random Forest,Tenure (days),0.0015821487663583295,0.001583732759047615,False
+Random Forest,Share of late deliveries,0.003496860944315902,0.0025236984627382965,False
+Random Forest,Share of LIVE orders,-0.00033710410345226446,0.001711772464314751,False
+Random Forest,Late delivery (last occasion),-0.0006383423868733788,0.0010443022593997812,False
+Random Forest,Late processing (last occasion),0.00031527273901363524,0.0016150805193586985,False
+Random Forest,Pre-order (last occasion),-0.0013805155289403524,0.0016184736411915899,False
+Random Forest,Prior return or refund,-0.0005118212997275134,0.00012357108179455645,False
+Random Forest,Cash on delivery (last occasion),-0.0004630955546342186,0.0008530174986048817,False
+Random Forest,High seller discount (last occasion),-0.001094571593496263,0.0010682690627688673,False
+Random Forest,LIVE (last occasion),-0.0011889500322037588,0.0006968722823811452,False
+Random Forest,Creator order,-0.00011707098369157786,0.0003105332661240639,False
+Random Forest,Region group,0.0014314161512175175,0.0008734687473974165,False

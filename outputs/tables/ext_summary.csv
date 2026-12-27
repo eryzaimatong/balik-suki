@@ -1,0 +1,6 @@
+item,value
+"Primary headline: LR PR-AUC, 1 Aug window",0.16004257488242968
+Mean LR PR-AUC over four windows,0.1517033139060828
+Mean R-F ranking PR-AUC over four windows,0.1483260290528048
+Mean BG/NBD PR-AUC over four windows,0.13120885466428145
+Extended feature set adopted by the rule,False (Base + Timing)

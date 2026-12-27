@@ -1,0 +1,69 @@
+column,action,detail,distinct values,missing
+Recipient,dropped,direct identifier,,
+Phone #,dropped,direct identifier,,
+Detail Address,dropped,direct identifier,,
+Additional address information,dropped,direct identifier,,
+Barangay,dropped,direct identifier,,
+Tax Info - Type,dropped,direct identifier,,
+Tax Info - Buyer Tax ID,dropped,direct identifier,,
+Tax Info - Full Name of Buyer,dropped,direct identifier,,
+Tax Info - Email,dropped,direct identifier,,
+Tax Info - Phone Number,dropped,direct identifier,,
+Tax Info - Address Type,dropped,direct identifier,,
+Tax Info - Registered Address,dropped,direct identifier,,
+Tracking ID,dropped,indirect identifier / free text,,
+Buyer Message,dropped,indirect identifier / free text,,
+Request Tax Invoice,dropped,indirect identifier / free text,,
+Seller Note,dropped,indirect identifier / free text,,
+Checked Marked by,dropped,indirect identifier / free text,,
+Warehouse Name,dropped,indirect identifier / free text,,
+Buyer Username,replaced,"buyer_code, buyer_muni_code",,
+Creator Handle,replaced,creator_code,,
+Order ID,kept - planned variable,,29944.0,0.0
+Order Status,kept - constant (no information),,1.0,0.0
+Order Substatus,kept - constant (no information),,1.0,0.0
+Cancelation/Return Type,kept - planned variable,,2.0,36400.0
+Normal or Pre-order,kept - planned variable,,2.0,1.0
+SKU ID,kept - not planned,,923.0,0.0
+Seller SKU,kept - empty,,0.0,37596.0
+Product Name,kept - not planned,,37.0,0.0
+Variation,kept - not planned,,825.0,0.0
+Quantity,kept - EDA only,,6.0,0.0
+Sku Quantity of return,kept - not planned,,4.0,0.0
+SKU Unit Original Price,kept - not planned,,17.0,0.0
+SKU Subtotal Before Discount,kept - planned variable,,30.0,0.0
+SKU Platform Discount,kept - not planned,,1313.0,0.0
+SKU Seller Discount,kept - planned variable,,54.0,0.0
+SKU Subtotal After Discount,kept - not planned,,1906.0,0.0
+Shipping Fee After Discount,kept - not planned,,137.0,0.0
+Original Shipping Fee,kept - not planned,,90.0,0.0
+Shipping Fee Seller Discount,kept - constant (no information),,1.0,0.0
+Shipping Fee Platform Discount,kept - not planned,,120.0,0.0
+Payment platform discount,kept - not planned,,542.0,33515.0
+Taxes,kept - constant (no information),,1.0,0.0
+Order Amount,kept - planned variable,,4045.0,0.0
+Order Refund Amount,kept - planned variable,,116.0,36671.0
+Created Time,kept - planned variable,,29019.0,0.0
+Paid Time,kept - EDA only,,29262.0,0.0
+RTS Time,kept - not planned,,1163.0,0.0
+Shipped Time,kept - planned variable,,4243.0,0.0
+Delivered Time,kept - planned variable,,29515.0,1.0
+Cancelled Time,kept - empty,,0.0,37596.0
+Cancel By,kept - constant (no information),,1.0,37437.0
+Cancel Reason,kept - not planned,,7.0,37437.0
+Fulfillment Type,kept - constant (no information),,1.0,0.0
+Delivery Option,kept - constant (no information),,1.0,0.0
+Shipping Provider Name,kept - not planned,,3.0,0.0
+Country,kept - not planned,,5.0,0.0
+Region,kept - planned variable,,20.0,0.0
+Province,kept - planned variable,,83.0,0.0
+Municipality,kept - planned variable,,24.0,0.0
+Payment Method,kept - planned variable,,10.0,1.0
+Weight(kg),kept - not planned,,6.0,0.0
+Product Category,kept - not planned,,5.0,0.0
+Package ID,kept - not planned,,29944.0,0.0
+Checked Status,kept - constant (no information),,1.0,0.0
+Order Channel,kept - planned variable,,3.0,0.0
+buyer_code,kept - planned variable,,21884.0,171.0
+buyer_muni_code,kept - planned variable,,22236.0,171.0
+creator_code,kept - planned variable,,119.0,6818.0

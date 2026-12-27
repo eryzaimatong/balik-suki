@@ -1,0 +1,48 @@
+,max distinct within an order,orders where it varies,grain
+SKU ID,11,5888,item-level
+Variation,11,5888,item-level
+SKU Subtotal After Discount,4,808,item-level
+Product Name,5,753,item-level
+SKU Seller Discount,4,748,item-level
+creator_code,3,683,item-level
+Order Channel,3,625,item-level
+SKU Subtotal Before Discount,4,556,item-level
+SKU Unit Original Price,4,504,item-level
+SKU Platform Discount,4,358,item-level
+Product Category,3,255,item-level
+Order Refund Amount,2,82,item-level
+Sku Quantity of return,2,75,item-level
+Cancelation/Return Type,2,72,item-level
+Quantity,3,54,item-level
+Weight(kg),3,54,item-level
+Cancel By,2,1,item-level
+Cancel Reason,2,1,item-level
+Order Status,1,0,order-level
+Order Substatus,1,0,order-level
+Normal or Pre-order,1,0,order-level
+Seller SKU,1,0,order-level
+Shipping Fee After Discount,1,0,order-level
+Original Shipping Fee,1,0,order-level
+Shipping Fee Seller Discount,1,0,order-level
+Shipping Fee Platform Discount,1,0,order-level
+Payment platform discount,1,0,order-level
+Taxes,1,0,order-level
+Order Amount,1,0,order-level
+Created Time,1,0,order-level
+Paid Time,1,0,order-level
+RTS Time,1,0,order-level
+Shipped Time,1,0,order-level
+Delivered Time,1,0,order-level
+Cancelled Time,1,0,order-level
+Fulfillment Type,1,0,order-level
+Delivery Option,1,0,order-level
+Shipping Provider Name,1,0,order-level
+Country,1,0,order-level
+Region,1,0,order-level
+Province,1,0,order-level
+Municipality,1,0,order-level
+Payment Method,1,0,order-level
+Package ID,1,0,order-level
+Checked Status,1,0,order-level
+buyer_code,1,0,order-level
+buyer_muni_code,1,0,order-level

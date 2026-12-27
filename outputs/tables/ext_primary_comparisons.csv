@@ -1,0 +1,7 @@
+A,B,PR-AUC difference (A - B),95% interval,5th percentile,interval excludes 0
+Logistic Regression,Recency-frequency ranking,0.013594307369429903,0.005 to 0.022,0.006504566841398634,True
+Logistic Regression,BG/NBD benchmark,0.0086939034503338,-0.002 to 0.021,0.00015950526929522937,False
+Logistic Regression,Random Forest,0.015343011750168195,0.005 to 0.026,0.006908476096468138,True
+"Logistic Regression, extended features",Logistic Regression,0.005564474441110079,-0.001 to 0.012,-8.62962558004415e-05,False
+"Logistic Regression, extended features",Recency-frequency ranking,0.019158781810539982,0.008 to 0.030,0.010247494821701756,True
+BG/NBD benchmark,Recency-frequency ranking,0.004900403919096102,-0.009 to 0.018,-0.0070835094254610475,False

@@ -1,0 +1,66 @@
+column,action,note
+Recipient,dropped,direct identifier
+Phone #,dropped,direct identifier
+Detail Address,dropped,direct identifier
+Additional address information,dropped,direct identifier
+Barangay,dropped,direct identifier
+Tax Info - Type,dropped,direct identifier
+Tax Info - Buyer Tax ID,dropped,direct identifier
+Tax Info - Full Name of Buyer,dropped,direct identifier
+Tax Info - Email,dropped,direct identifier
+Tax Info - Phone Number,dropped,direct identifier
+Tax Info - Address Type,dropped,direct identifier
+Tax Info - Registered Address,dropped,direct identifier
+Tracking ID,dropped,indirect identifier / free text
+Buyer Message,dropped,indirect identifier / free text
+Request Tax Invoice,dropped,indirect identifier / free text
+Seller Note,dropped,indirect identifier / free text
+Checked Marked by,dropped,indirect identifier / free text
+Warehouse Name,dropped,indirect identifier / free text
+Buyer Username,replaced,"buyer_code, buyer_muni_code"
+Creator Handle,replaced,creator_code
+Order ID,kept,
+Order Status,kept,
+Order Substatus,kept,
+Cancelation/Return Type,kept,
+Normal or Pre-order,kept,
+SKU ID,kept,
+Seller SKU,kept,
+Product Name,kept,
+Variation,kept,
+Quantity,kept,
+Sku Quantity of return,kept,
+SKU Unit Original Price,kept,
+SKU Subtotal Before Discount,kept,
+SKU Platform Discount,kept,
+SKU Seller Discount,kept,
+SKU Subtotal After Discount,kept,
+Shipping Fee After Discount,kept,
+Original Shipping Fee,kept,
+Shipping Fee Seller Discount,kept,
+Shipping Fee Platform Discount,kept,
+Payment platform discount,kept,
+Taxes,kept,
+Order Amount,kept,
+Order Refund Amount,kept,
+Created Time,kept,
+Paid Time,kept,
+RTS Time,kept,
+Shipped Time,kept,
+Delivered Time,kept,
+Cancelled Time,kept,
+Cancel By,kept,
+Cancel Reason,kept,
+Fulfillment Type,kept,
+Delivery Option,kept,
+Shipping Provider Name,kept,
+Country,kept,
+Region,kept,
+Province,kept,
+Municipality,kept,
+Payment Method,kept,
+Weight(kg),kept,
+Product Category,kept,
+Package ID,kept,
+Checked Status,kept,
+Order Channel,kept,

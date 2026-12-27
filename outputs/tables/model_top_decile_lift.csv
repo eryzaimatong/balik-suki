@@ -1,0 +1,3 @@
+model,top-decile lift,95% interval,interval excludes 1
+Logistic Regression,2.87930116220661,2.60 to 3.18,True
+Random Forest,2.6155483839892106,2.32 to 2.88,True

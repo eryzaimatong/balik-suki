@@ -1,0 +1,19 @@
+,all 18 predictors,after removing share of LIVE orders,after removing share of late deliveries,after removing tenure (per 30 days)
+recency (per 30 days),11.45,11.45,11.35,1.75
+log(1 + frequency),3.32,3.31,3.31,2.12
+log(1 + monetary),3.64,3.64,3.63,3.63
+average order value (per PHP 100),2.1,2.1,2.1,2.1
+tenure (per 30 days),10.66,10.65,10.54,
+share of late deliveries,13.44,13.44,,
+share of LIVE orders,13.45,,,
+Late delivery (last occasion),13.46,13.46,1.05,1.05
+Late processing (last occasion),1.06,1.06,1.06,1.06
+Pre-order (last occasion),1.03,1.03,1.03,1.03
+Prior return or refund,1.49,1.49,1.49,1.49
+Cash on delivery (last occasion),1.06,1.06,1.06,1.06
+High seller discount (last occasion),1.67,1.67,1.67,1.67
+LIVE (last occasion),12.86,1.63,1.63,1.63
+Creator order,1.55,1.46,1.46,1.46
+region_Rest of Luzon,1.2,1.19,1.19,1.19
+region_Visayas,1.16,1.16,1.16,1.16
+region_Mindanao,1.13,1.13,1.13,1.13

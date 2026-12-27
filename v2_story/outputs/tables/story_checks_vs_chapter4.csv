@@ -1,0 +1,32 @@
+quantity,recomputed,chapter 4,tolerance,ok
+Order-line records,37596.0,37596.0,0.0,True
+Orders,29944.0,29944.0,0.0,True
+Orders with a username,29809.0,29809.0,0.0,True
+Purchases by identified buyers,29808.0,29808.0,0.0,True
+Customers,21883.0,21883.0,0.0,True
+Customers with exactly one order (%),77.032,77.0,0.05,True
+Median order amount (PHP),199.75,199.75,0.005,True
+Single-item orders (%),80.192,80.2,0.05,True
+Pre-orders (%),65.982,66.0,0.05,True
+Cash on delivery (%),61.824,61.8,0.05,True
+Delivered within Luzon (%),86.387,86.4,0.05,True
+Seller discount applied (%),90.515,90.5,0.05,True
+"Orders per day, Dec 2025",131.4,131.4,0.05,True
+"Orders per day, May 2026",30.8,30.8,0.05,True
+Pre-order share Feb 2026 (%),99.077,99.1,0.05,True
+Pre-order share Jul 2026 (%),12.108,12.1,0.05,True
+LIVE share low (%),40.566,40.6,0.05,True
+"Median delivery, Metro Manila (days)",1.049,1.05,0.005,True
+"Median delivery, Mindanao (days)",5.952,5.95,0.005,True
+"Median processing, normal (hours)",16.652,16.7,0.05,True
+"Median processing, pre-order (hours)",24.458,24.5,0.05,True
+Customers with 2+ occasions (%),20.121,20.1,0.05,True
+Purchase occasions,28564.0,28564.0,0.0,True
+Repeat occasions,6681.0,6681.0,0.0,True
+Repeat occasions within 90 days (%),80.123,80.1,0.05,True
+Median days between occasions,19.122,19.0,0.5,True
+"Return rate, bought within 30 days (%)",10.533,10.5,0.05,True
+"Return rate, 121-180 days (%)",3.023,3.0,0.05,True
+"Return rate, 1 occasion (%)",3.535,3.5,0.05,True
+"Return rate, 4+ occasions (%)",28.509,28.5,0.05,True
+Training base rate (%),4.757,4.76,0.005,True

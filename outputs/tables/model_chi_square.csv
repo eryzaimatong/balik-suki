@@ -1,0 +1,9 @@
+H₀,factor,return rate by level (training),χ²,df,p,Cramér's V,min expected,test,decision (α = 0.00625),meaningful (V ≥ 0.10),test window: p,test window: V,test window: decision
+H₀1,"(a) Late delivery, last occasion","0: 5.14% of 10,042; 1: 3.62% of 3,370",12.84,1,0.00033975831214608834,0.031,160.3,Pearson chi-square,Reject H₀,False,2.0041176465970956e-09,0.047,Reject H₀
+H₀2,"(b) Late processing, last occasion","0: 4.97% of 10,107; 1: 4.11% of 3,305",3.99,1,0.04579080089237621,0.017,157.2,Pearson chi-square,Fail to reject H₀,False,0.263936613577095,0.009,Fail to reject H₀
+H₀3,"(c) Pre-order, last occasion","0: 9.49% of 1,212; 1: 4.29% of 12,200",65.84,1,4.8956698142623955e-16,0.07,57.7,Pearson chi-square,Reject H₀,False,2.568065572277168e-15,0.063,Reject H₀
+H₀4,(d) Prior return or refund,"0: 4.66% of 12,985; 1: 7.73% of 427",8.59,1,0.0033710098033754203,0.025,20.3,Pearson chi-square,Reject H₀,False,0.05462185787115543,0.015,Fail to reject H₀
+H₀5,"(e) Cash on delivery, last occasion","0: 5.59% of 4,327; 1: 4.36% of 9,085",9.85,1,0.0016978768158634387,0.027,205.8,Pearson chi-square,Reject H₀,False,4.277727217588756e-06,0.036,Reject H₀
+H₀6,"(f) High seller discount, last occasion","0: 4.28% of 10,427; 1: 6.43% of 2,985",23.78,1,1.0783508990007225e-06,0.042,142.0,Pearson chi-square,Reject H₀,False,0.3200189704204059,0.008,Fail to reject H₀
+H₀7,"(g) LIVE, last occasion","0: 4.88% of 2,971; 1: 4.72% of 10,441",0.13,1,0.719847389851133,0.003,141.3,Pearson chi-square,Fail to reject H₀,False,0.20324666890645834,0.01,Fail to reject H₀
+H₀8,(h) Region group,"Metro Manila: 4.67% of 4,794; Rest of Luzon: 4.89% of 6,885; Visayas: 4.56% of 1,053; Mindanao: 4.26% of 680",0.82,3,0.8448956624919137,0.008,32.3,Pearson chi-square,Fail to reject H₀,False,0.5647859030769198,0.011,Fail to reject H₀

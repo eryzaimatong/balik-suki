@@ -1,0 +1,6 @@
+model,windows ahead of the ranking (of 4),mean PR-AUC difference,95% interval,rule met (ahead in >= 3 and interval above 0)
+Selected refined model,1,-0.003868125467052959,-0.008 to 0.001,False
+LR,2,0.003377284853278019,-0.001 to 0.008,False
+R1,1,-0.008013827913906028,-0.012 to -0.003,False
+R2,1,-0.007034263899063531,-0.012 to -0.002,False
+R3,0,-0.019461711265945345,-0.027 to -0.012,False

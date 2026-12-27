@@ -1,0 +1,16 @@
+,missing orders,% of orders,meaning
+buyer_code,135,0.451,data gap
+created,0,0.0,
+shipped,0,0.0,
+delivered,1,0.003,data gap
+order_amount,0,0.0,
+refund_sum,29140,97.315,missing = no refund
+seller_discount,0,0.0,
+subtotal_before_discount,0,0.0,
+order_type,1,0.003,data gap
+channels,0,0.0,
+payment,1,0.003,data gap
+region,0,0.0,
+province,0,0.0,
+municipality,0,0.0,
+creator_code,5094,17.012,missing = no creator

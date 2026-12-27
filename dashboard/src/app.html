@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Nothing on this page may contact the internet: the order file stays on this computer. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; worker-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>BALIK-SUKI · Customer Return Dashboard</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f4ef; --surface: #ffffff; --surface-2: #efece5; --line: #dedad1;
+  --ink: #1b1b22; --ink-2: #5d5d68; --ink-3: #8a8a94;
+  --accent: #fe2c55; --accent-ink: #b0123a; --teal: #0d8f98;
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894;
+  --good: #0a7d2c; --warn-bg: #fff4d6; --warn-ink: #7a5300;
+  --grid: #ebe8e1; --axis: #b9b5ac;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #121217; --surface: #1c1c24; --surface-2: #262630; --line: #33333f;
+    --ink: #efeff2; --ink-2: #a9a9b5; --ink-3: #7c7c8a;
+    --accent: #ff4d6d; --accent-ink: #ff8fa3; --teal: #35c2cb;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
+    --good: #3fbf62; --warn-bg: #3a3018; --warn-ink: #f2cf7a;
+    --grid: #2a2a34; --axis: #555561;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.55 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 28px 24px 64px; }
+header.top { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap;
+  padding-bottom: 18px; border-bottom: 2px solid var(--ink); }
+.brand { font-weight: 800; letter-spacing: .14em; font-size: 13px; color: var(--accent); }
+h1 { margin: 4px 0 0; font-size: 30px; line-height: 1.15; letter-spacing: -.01em; }
+.lede { color: var(--ink-2); max-width: 640px; margin: 8px 0 0; }
+.lock { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--ink-2); max-width: 300px; }
+.lock svg { flex: none; }
+h2 { font-size: 21px; margin: 0; letter-spacing: -.005em; }
+h3 { font-size: 15px; margin: 0 0 6px; }
+.sec { margin-top: 40px; }
+.sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 14px; }
+.num { font: 700 12px/1 ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--accent); letter-spacing: .08em; }
+.sub { color: var(--ink-2); margin: 4px 0 16px; max-width: 760px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+.grid { display: grid; gap: 14px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 820px) { .g2, .g3, .g4 { grid-template-columns: 1fr; } }
+
+/* upload */
+.drop { margin-top: 28px; border: 2px dashed var(--axis); border-radius: 14px; background: var(--surface);
+  padding: 34px 24px; text-align: center; transition: border-color .15s, background .15s; }
+.drop.over { border-color: var(--accent); background: var(--surface-2); }
+.drop p { margin: 6px 0; color: var(--ink-2); }
+.drop strong { color: var(--ink); font-size: 17px; }
+button, .btn { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 9px 16px; cursor: pointer;
+  background: var(--ink); color: var(--bg); }
+button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+button:focus-visible, .tab:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
+.status { margin-top: 14px; font-size: 14px; color: var(--ink-2); min-height: 22px; }
+.err { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 12px 16px; margin-top: 14px; }
+
+/* process */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
+@media (max-width: 900px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+.steps li { position: relative; padding: 14px 14px 14px 0; }
+.steps li::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--line); }
+.steps li.done::before { background: var(--teal); }
+.steps .k { font: 700 11px/1 ui-monospace, Consolas, monospace; color: var(--teal); letter-spacing: .08em; margin-top: 8px; }
+.steps .t { font-weight: 700; margin: 6px 0 2px; }
+.steps .v { font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+.steps .d { font-size: 12.5px; color: var(--ink-2); }
+
+/* tiles */
+.tile .label { font-size: 13px; color: var(--ink-2); }
+.tile .val { font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; margin: 4px 0 2px; }
+.tile .note { font-size: 12.5px; color: var(--ink-3); }
+
+/* segments */
+.seg { border-top: 4px solid var(--c); }
+.seg .share { font-size: 13px; color: var(--ink-2); }
+.seg .rate { font-size: 34px; font-weight: 800; letter-spacing: -.02em; }
+.seg .what { font-size: 13.5px; color: var(--ink-2); margin-top: 6px; }
+.key { display: inline-flex; gap: 6px; align-items: center; margin-right: 14px; font-size: 13px; color: var(--ink-2); }
+.key i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+/* tables */
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th { text-align: left; font-weight: 700; color: var(--ink-2); font-size: 12.5px; border-bottom: 1.5px solid var(--ink); padding: 8px 10px 6px; }
+td { padding: 7px 10px; border-bottom: 1px solid var(--line); }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+.pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); }
+.pill.yes { background: color-mix(in srgb, var(--teal) 16%, transparent); color: var(--teal); }
+.pill.hold { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-ink); }
+.tablewrap { overflow-x: auto; }
+
+/* tabs */
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.tab { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink-2); cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.listhead { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 12px; }
+.listhead p { margin: 0; color: var(--ink-2); max-width: 680px; }
+
+/* charts */
+svg text { fill: var(--ink-2); font-size: 11.5px; font-family: inherit; }
+svg .val { fill: var(--ink); font-weight: 700; }
+.tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12.5px; padding: 7px 10px;
+  border-radius: 8px; opacity: 0; transition: opacity .08s; z-index: 10; max-width: 260px; }
+.callout { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin: 14px 0 0; color: var(--ink); }
+.muted { color: var(--ink-2); }
+.plan { display: flex; gap: 18px; flex-wrap: wrap; margin: 12px 0 14px; }
+.plan label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink-2); font-weight: 600; }
+.plan input { font: inherit; font-size: 16px; width: 170px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface-2); color: var(--ink); }
+.plan input:focus-visible { outline: 3px solid var(--series-1); outline-offset: 1px; }
+.pill.warn { background: var(--warn-bg); color: var(--warn-ink); }
+tr.mark td { background: color-mix(in srgb, var(--warn-bg) 55%, transparent); }
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink-3); }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="brand">BALIK-SUKI</div>
+      <h1>Who will come back to the shop?</h1>
+      <p class="lede">Upload the Completed Orders export from the TikTok Shop Seller Center. The page repeats the study's analysis on it and gives lists of customers to invite back.</p>
+    </div>
+    <div class="lock">
+      <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      <span>The file is read on this computer only. Nothing is uploaded or sent anywhere, and names, phone numbers and addresses are removed as soon as the file is opened.</span>
+    </div>
+  </header>
+
+  <section class="drop" id="drop">
+    <strong>Drop the order export here</strong>
+    <p>CSV or Excel (.xlsx), about one year of completed orders</p>
+    <p style="margin-top:14px"><button id="pick" type="button">Choose file</button>
+      <input id="file" type="file" accept=".csv,.xlsx" class="hidden"></p>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <div class="err hidden" id="err" role="alert"></div>
+  </section>
+
+  <main id="out" class="hidden">
+    <section class="sec">
+      <div class="sec-head"><span class="num">01</span><h2>How the file was processed</h2></div>
+      <p class="sub" id="processNote"></p>
+      <ol class="steps" id="steps"></ol>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><span class="num">02</span><h2>The customers at a glance</h2></div>
+      <p class="sub" id="profileNote"></p>
+      <div class="grid g4" id="tiles"></div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card"><h3>Orders per month</h3><div class="muted" style="font-size:13px">Completed orders with a value above zero</div><div id="chMonthly"></div></div>
+        <div class="card"><h3>Where the customers are</h3><div class="muted" style="font-size:13px">Share of customers by region of their latest order</div><div id="chRegion"></div></div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><span class="num">03</span><h2>Who brings the sales, and for how long</h2></div>
+      <p class="sub" id="repeatNote"></p>
+      <div class="grid g3" id="repeatTiles"></div>
+      <div class="card" style="margin-top:14px">
+        <h3>Share of new customers who have bought again, by days since their first purchase</h3>
+        <div class="muted" style="font-size:13px" id="curveNote"></div>
+        <div id="chCurve"></div>
+      </div>
+      <p class="callout" id="repeatCall"></p>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><span class="num">04</span><h2>Three kinds of customers</h2></div>
+      <p class="sub">Customers are grouped by how recently, how often and how much they bought (RFM analysis with K-Means, three groups, as in the study). The rate is the share who bought again within 90 days.</p>
+      <div class="grid g3" id="segCards"></div>
+      <div class="card" style="margin-top:14px">
+        <h3>Bought again within 90 days, by group</h3>
+        <div id="segKey" style="margin:4px 0 2px"></div>
+        <div id="chSeg"></div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><span class="num">05</span><h2>What is linked to coming back</h2></div>
+      <p class="sub">Each of the eight factors from the study is tested with a chi-square test (Bonferroni level α = 0.00625). A factor counts as meaningfully linked only if the test is significant and Cramér's V is at least 0.10. These are associations: they do not show that a factor causes customers to return.</p>
+      <div class="card tablewrap"><table id="factorTable"></table></div>
+      <p class="callout" id="factorNote"></p>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><span class="num">06</span><h2>Is the prediction worth using?</h2></div>
+      <p class="sub" id="checkNote"></p>
+      <div class="grid g2">
+        <div class="card"><h3>Ranking quality on the later window (PR-AUC)</h3><div class="muted" style="font-size:13px">Higher is better. A random choice scores the return rate.</div><div id="chCheck"></div></div>
+        <div class="card">
+          <h3>The top 10 percent of the ranking</h3>
+          <div class="grid g2" id="liftTiles" style="margin-top:8px"></div>
+          <p class="muted" style="font-size:13px;margin:12px 0 0" id="segFound"></p>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>The same check, repeated on every month the file allows</h3>
+        <div class="muted" style="font-size:13px">Each row fits the model on the customers three months before the check date, then checks it on what customers did in the 90 days after that date. PR-AUC; higher is better.</div>
+        <div class="tablewrap" style="margin-top:8px"><table id="rollTable"></table></div>
+        <p class="callout" id="rollNote"></p>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>How accurate is the chance of buying again?</h3>
+        <div class="muted" style="font-size:13px">The model's raw score only ranks customers. The page turns it into a chance with Platt scaling, fitted on scores the model gave to customers it had not seen, and checks that chance here on the later window.</div>
+        <div class="grid g3" id="calTiles" style="margin-top:10px"></div>
+        <p class="muted" style="font-size:13px;margin:12px 0 0" id="calNote"></p>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><span class="num">07</span><h2>Has the shop changed?</h2></div>
+      <p class="sub" id="driftSub"></p>
+      <div class="card tablewrap"><table id="driftTable"></table></div>
+      <p class="callout" id="driftNote"></p>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><span class="num">08</span><h2>Who to contact this month</h2></div>
+      <p class="sub">Each list sets aside a random 10 percent of customers as a <b>hold-out</b> group who are not contacted. Comparing how often the two groups buy again is the only way to know whether the action works. Use the order ID to find the customer in the Seller Center.</p>
+      <div class="card" style="margin-bottom:14px">
+        <h3>Who is worth a voucher?</h3>
+        <div class="muted" style="font-size:13px">Enter what one voucher or message costs and the profit the shop keeps on a repeat purchase. A customer is worth contacting when their chance of buying again is above cost ÷ profit. Use your own figures; the starting values are only examples.</div>
+        <div class="plan">
+          <label for="cost">Cost per voucher (PHP)<input type="number" id="cost" min="0" step="1" value="15"></label>
+          <label for="margin">Profit on a repeat purchase (PHP)<input type="number" id="margin" min="1" step="1" value="100"></label>
+        </div>
+        <div class="grid g3" id="planTiles"></div>
+        <div class="listhead" style="margin:12px 0 0"><p id="planNote" style="font-size:13px"></p><button type="button" id="dlPlan">Download this list (CSV)</button></div>
+      </div>
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="card">
+        <div class="listhead"><p id="listNote"></p><button type="button" id="dl">Download list (CSV)</button></div>
+        <div class="tablewrap"><table id="listTable"></table></div>
+        <p class="muted" style="font-size:12.5px;margin:10px 0 0" id="listFoot"></p>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><span class="num">09</span><h2>Did the earlier contacts work?</h2></div>
+      <div class="card">
+        <ol style="margin:0;padding-left:20px">
+          <li>Contact the customers marked <b>Contact</b> and do nothing special for those marked <b>Hold out</b>.</li>
+          <li>Keep the downloaded lists without renaming them. After 90 days, export the Completed Orders report again and upload it at the top of this page.</li>
+          <li>Then choose the earlier lists below. For each list the page compares the share of <b>Contact</b> customers who bought again with the share of <b>Hold out</b> customers who did. Only a clear difference shows that the action helps.</li>
+          <li>Upload a new export every month for fresh lists. The model and the chances are refitted on the latest complete 90 days each time, as in the study's deployment plan.</li>
+        </ol>
+        <p style="margin:16px 0 0"><button type="button" class="ghost" id="pickList">Choose earlier lists (CSV)</button>
+          <input id="listFile" type="file" accept=".csv" multiple class="hidden"></p>
+        <div class="err hidden" id="listErr" role="alert"></div>
+        <div class="tablewrap" style="margin-top:12px"><table id="resTable"></table></div>
+        <p class="muted" style="font-size:12.5px;margin:10px 0 0" id="resFoot"></p>
+      </div>
+    </section>
+
+    <footer id="foot"></footer>
+  </main>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script id="engine">
+/*ENGINE*/
+</script>
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const fmt = (v, d = 0) => Number(v).toLocaleString("en-PH", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const pct = (v, d = 1) => (100 * v).toFixed(d) + "%";
+  const pts = (v) => (v >= 0 ? "+" : "−") + Math.abs(100 * v).toFixed(1);   // signed percentage points
+  const date = (t) => new Date(t).toLocaleDateString("en-PH", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
+  const mon = (t) => new Date(t).toLocaleDateString("en-PH", { timeZone: "UTC", month: "short" });
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const SEGCOL = { "Repeat buyers": "--series-1", "Recent one-time buyers": "--series-2", "Lapsed one-time buyers": "--series-3" };
+
+  // ---- file handling ----
+  const drop = $("drop"), input = $("file");
+  $("pick").onclick = () => input.click();
+  input.onchange = () => input.files[0] && run(input.files[0]);
+  ["dragenter", "dragover"].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", (ev) => ev.dataTransfer.files[0] && run(ev.dataTransfer.files[0]));
+
+  const workerSrc = $("engine").textContent + `
+    self.onmessage = async (e) => {
+      try {
+        const { buf, name } = e.data; const E = self.BalikEngine;
+        self.postMessage({ progress: "Reading the file" });
+        const rows = /\\.xlsx$/i.test(name) ? await E.readXLSX(buf) : E.parseCSV(new TextDecoder("utf-8").decode(buf));
+        const res = E.analyze(rows, (m) => self.postMessage({ progress: m }));
+        self.postMessage({ result: res });
+      } catch (err) { self.postMessage({ error: err.message || String(err) }); }
+    };`;
+
+  async function run(file) {
+    $("err").classList.add("hidden"); $("out").classList.add("hidden");
+    if (!/\.(csv|xlsx)$/i.test(file.name)) return fail("Please choose a .csv or .xlsx file.");
+    status("Opening " + file.name + "…");
+    const buf = await file.arrayBuffer();
+    let worker;
+    try { worker = new Worker(URL.createObjectURL(new Blob([workerSrc], { type: "text/javascript" }))); }
+    catch (e) { worker = null; }
+    if (!worker) {             // fallback: run on the page itself
+      try {
+        const E = window.BalikEngine;
+        const rows = /\.xlsx$/i.test(file.name) ? await E.readXLSX(buf) : E.parseCSV(new TextDecoder().decode(buf));
+        return show(E.analyze(rows, status), file.name);
+      } catch (err) { return fail(err.message); }
+    }
+    worker.onmessage = (e) => {
+      if (e.data.progress) status(e.data.progress + "…");
+      if (e.data.error) { fail(e.data.error); worker.terminate(); }
+      if (e.data.result) { show(e.data.result, file.name); worker.terminate(); }
+    };
+    worker.postMessage({ buf, name: file.name }, [buf]);
+  }
+  function status(t) { $("status").textContent = t; }
+  function fail(t) { status(""); $("err").textContent = t; $("err").classList.remove("hidden"); }
+
+  // ---- tooltip ----
+  const tip = $("tip");
+  function hover(el, html) {
+    el.addEventListener("mousemove", (e) => { tip.innerHTML = html; tip.style.opacity = 1;
+      tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
+    el.addEventListener("mouseleave", () => (tip.style.opacity = 0));
+  }
+  const NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; }
+  function svgBox(w, h) { const s = el("svg", { viewBox: `0 0 ${w} ${h}`, width: "100%", role: "img" }); return s; }
+  function niceMax(v) { const p = Math.pow(10, Math.floor(Math.log10(v))); const m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; }
+  // Bar with a 4px rounded data-end, square at the baseline
+  function bar(svg, x, y, w, h, fill, horizontal) {
+    const r = Math.min(4, (horizontal ? h : w) / 2, horizontal ? w : h);
+    const d = horizontal
+      ? `M${x},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h - r} Q${x + w},${y + h} ${x + w - r},${y + h} H${x} Z`
+      : `M${x},${y + h} V${y + r} Q${x},${y} ${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h} Z`;
+    return el("path", { d, fill }, svg);
+  }
+
+  function chartMonthly(data) {
+    const W = 520, H = 230, L = 44, R = 8, T = 14, B = 28, svg = svgBox(W, H);
+    svg.setAttribute("aria-label", "Bar chart of completed orders per month");
+    const max = niceMax(Math.max(...data.map((d) => d.orders))); const bw = (W - L - R) / data.length;
+    for (let i = 0; i <= 4; i++) { const y = T + (H - T - B) * (1 - i / 4);
+      el("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: css("--grid") }, svg);
+      el("text", { x: L - 6, y: y + 4, "text-anchor": "end" }, svg).textContent = fmt(max * i / 4); }
+    data.forEach((d, i) => {
+      const h = (H - T - B) * d.orders / max, x = L + i * bw + 1;
+      const b = bar(svg, x, H - B - h, bw - 2, h, css("--series-1"));
+      const hit = el("rect", { x: L + i * bw, y: T, width: bw, height: H - T - B, fill: "transparent" }, svg);
+      hover(hit, `<b>${new Date(d.month).toLocaleDateString("en-PH", { timeZone: "UTC", month: "long", year: "numeric" })}</b><br>${fmt(d.orders)} orders<br>PHP ${fmt(d.net)} net sales`);
+      if (i % Math.ceil(data.length / 12) === 0) el("text", { x: x + bw / 2 - 1, y: H - 10, "text-anchor": "middle" }, svg).textContent = mon(d.month);
+    });
+    return svg;
+  }
+  function chartHBars(items, opts = {}) {   // items: {label, value, text, color, tip}
+    const W = 520, rowH = 34, L = opts.left || 150, R = 64, T = 6, H = T + items.length * rowH + 4, svg = svgBox(W, H);
+    const max = opts.max || Math.max(...items.map((d) => d.value));
+    items.forEach((d, i) => {
+      const y = T + i * rowH, w = Math.max(2, (W - L - R) * d.value / max);
+      el("text", { x: L - 10, y: y + rowH / 2 + 4, "text-anchor": "end" }, svg).textContent = d.label;
+      bar(svg, L, y + 7, w, rowH - 14, d.color || css("--series-1"), true);
+      const t = el("text", { x: L + w + 6, y: y + rowH / 2 + 4, class: "val" }, svg); t.textContent = d.text;
+      const hit = el("rect", { x: 0, y, width: W, height: rowH, fill: "transparent" }, svg); hover(hit, d.tip || `<b>${d.label}</b><br>${d.text}`);
+    });
+    el("line", { x1: L, x2: L, y1: T, y2: H - 4, stroke: css("--axis") }, svg);
+    return svg;
+  }
+  function chartSegments(earlier, later, labels) {
+    const W = 980, H = 250, L = 44, R = 8, T = 22, B = 34, svg = svgBox(W, H);
+    svg.setAttribute("aria-label", "Grouped bar chart of the 90-day return rate by customer group in two windows");
+    const max = niceMax(Math.max(...earlier.concat(later).map((s) => s.rate)) * 1.12);
+    for (let i = 0; i <= 4; i++) { const y = T + (H - T - B) * (1 - i / 4);
+      el("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: css("--grid") }, svg);
+      el("text", { x: L - 6, y: y + 4, "text-anchor": "end" }, svg).textContent = (100 * max * i / 4).toFixed(0) + "%"; }
+    const gw = (W - L - R) / 3, bw = Math.min(70, gw * 0.28);
+    earlier.forEach((s, i) => {
+      [[s, "--series-1", labels[0]], [later[i], "--series-2", labels[1]]].forEach(([d, c, lab], j) => {
+        const x = L + i * gw + gw / 2 - bw - 1 + j * (bw + 2), h = (H - T - B) * d.rate / max;
+        bar(svg, x, H - B - h, bw, h, css(c));
+        el("text", { x: x + bw / 2, y: H - B - h - 6, "text-anchor": "middle", class: "val" }, svg).textContent = pct(d.rate);
+        const hit = el("rect", { x, y: T, width: bw, height: H - T - B, fill: "transparent" }, svg);
+        hover(hit, `<b>${d.segment}</b><br>${lab}<br>${pct(d.rate)} bought again (${fmt(d.ret)} of ${fmt(d.n)})`);
+      });
+      el("text", { x: L + i * gw + gw / 2, y: H - 12, "text-anchor": "middle" }, svg).textContent = s.segment;
+    });
+    return svg;
+  }
+
+
+  function chartCurve(curve) {
+    const W = 980, H = 250, L = 44, R = 30, T = 22, B = 34, svg = svgBox(W, H);
+    svg.setAttribute("aria-label", "Line chart of the share of new customers who bought again, by days since the first purchase");
+    const max = niceMax(curve[curve.length - 1].rate * 1.1), xmax = curve[curve.length - 1].day;
+    const X = (d) => L + (W - L - R) * d / xmax, Y = (v) => T + (H - T - B) * (1 - v / max);
+    for (let i = 0; i <= 4; i++) { const y = T + (H - T - B) * (1 - i / 4);
+      el("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: css("--grid") }, svg);
+      el("text", { x: L - 6, y: y + 4, "text-anchor": "end" }, svg).textContent = (100 * max * i / 4).toFixed(0) + "%"; }
+    const pts = [{ day: 0, rate: 0, n: 0 }].concat(curve);
+    el("path", { d: pts.map((p, i) => (i ? "L" : "M") + X(p.day) + "," + Y(p.rate)).join(" "), fill: "none", stroke: css("--series-1"), "stroke-width": 2.5, "stroke-linejoin": "round" }, svg);
+    curve.forEach((p) => {
+      el("circle", { cx: X(p.day), cy: Y(p.rate), r: 4, fill: css("--series-1") }, svg);
+      el("text", { x: X(p.day), y: Y(p.rate) - 10, "text-anchor": "middle", class: "val" }, svg).textContent = pct(p.rate);
+      el("text", { x: X(p.day), y: H - 12, "text-anchor": "middle" }, svg).textContent = p.day + " d";
+      const hit = el("rect", { x: X(p.day) - 24, y: T, width: 48, height: H - T - B, fill: "transparent" }, svg);
+      hover(hit, `<b>Within ${p.day} days</b><br>${pct(p.rate)} bought again (${fmt(p.n)} customers)`);
+    });
+    return svg;
+  }
+
+  // ---- results ----
+  let R = null, lists = {}, current = null;
+  function show(r, fileName) {
+    R = r; status(""); $("out").classList.remove("hidden");
+    const s = r.stats, w = r.windows, D = 86400000;
+    // 01 process
+    $("processNote").textContent = `${fileName}: orders from ${date(s.first)} to ${date(s.last)}. The analysis compares customers at two cutoffs, ${date(w.train)} and ${date(w.test)}, and then scores every customer as of ${date(w.now)}.`;
+    const steps = [
+      ["READ", "Rows read", fmt(s.rows), `${s.columns} columns in the export`],
+      ["PRIVACY", "Personal columns removed", fmt(s.droppedColumns), `Names, phones, addresses, tax info and notes. Usernames replaced with codes.`],
+      ["ORDERS", "Orders", fmt(s.orders), `${fmt(s.noUsername)} without a buyer and ${fmt(s.zeroValue)} with zero value set aside`],
+      ["OCCASIONS", "Purchase occasions", fmt(s.occasions), "Orders within 3 hours of each other count as one shopping trip"],
+      ["CUSTOMERS", "Customers", fmt(s.customers), "One record per customer, built only from what was known at each cutoff"],
+      ["CHECK", "Customers checked", fmt(r.counts.test), `${fmt(r.counts.testRet)} bought again within 90 days of ${date(w.test)}`],
+    ];
+    $("steps").innerHTML = steps.map(([k, t, v, d]) => `<li class="done"><div class="k">${k}</div><div class="t">${t}</div><div class="v">${v}</div><div class="d">${esc(d)}</div></li>`).join("");
+    if (s.unknownRegions.length) $("processNote").textContent += ` Note: ${s.unknownRegions.length} region label(s) were not recognized and are left out of the region comparison.`;
+
+    // 02 profile (customers at the later cutoff, whose outcome is known)
+    const p = r.profile;
+    $("profileNote").textContent = `Customers who had bought at least once before ${date(w.train)}.`;
+    const tiles = [
+      ["Customers", fmt(p.customers), `with a purchase before ${date(w.train)}`],
+      ["Bought only once", pct(p.oneTime), "one purchase occasion so far"],
+      ["Median total spent", "PHP " + fmt(p.medMonetary, 2), "per customer, after refunds"],
+      ["Median days since last purchase", fmt(p.medRecency), `as of ${date(w.train)}`],
+    ];
+    $("tiles").innerHTML = tiles.map(([l, v, n]) => `<div class="card tile"><div class="label">${l}</div><div class="val">${v}</div><div class="note">${n}</div></div>`).join("");
+    $("chMonthly").replaceChildren(chartMonthly(r.monthly));
+    $("chRegion").replaceChildren(chartHBars(p.regions.map((g) => ({ label: g.region, value: g.share, text: pct(g.share) }))));
+
+
+    // 03 repeat value and timing
+    const rp = r.repeat, c90 = rp.curve.find((x) => x.day === 90), c180 = rp.curve.find((x) => x.day === 180), c30 = rp.curve.find((x) => x.day === 30);
+    $("repeatNote").textContent = "This section describes the customers; it does not test a hypothesis. A purchase occasion is a shopping trip, so orders placed within 3 hours of each other count once.";
+    $("repeatTiles").innerHTML = [
+      ["Customers who bought more than once", pct(rp.repeatShare), `${fmt(rp.repeatCustomers)} of ${fmt(rp.customers)} customers`],
+      ["Share of net sales from them", pct(rp.revenueShare), "after refunds, over the whole file"],
+      ["Typical wait for the second purchase", fmt(rp.medianDays) + " days", `median, among customers who did come back`],
+    ].map(([l, v, n]) => `<div class="card tile"><div class="label">${l}</div><div class="val">${v}</div><div class="note">${n}</div></div>`).join("");
+    $("curveNote").textContent = `Based on ${fmt(rp.cohort)} customers whose first purchase was at least 180 days before the last order in the file.`;
+    $("chCurve").replaceChildren(chartCurve(rp.curve));
+    $("repeatCall").textContent = `${pct(rp.within30OfRepeaters, 0)} of the customers who came back did so within 30 days, and ${pct(c90.rate / c180.rate, 0)} of those who came back within 180 days had already done so by day 90. Between day 90 and day 180 only ${((c180.rate - c90.rate) * 100).toFixed(1)} more points of customers came back, so follow-up has the most effect in the first months after the first purchase.`;
+
+    // 04 segments
+    const what = { "Repeat buyers": "Two or more shopping trips.", "Recent one-time buyers": "One trip, made recently.", "Lapsed one-time buyers": "One trip, made long ago." };
+    $("segCards").innerHTML = r.segments.now.map((g, i) => { const t = r.segments.test[i];
+      return `<div class="card seg" style="--c:var(${SEGCOL[g.segment]})"><div class="share">Today: ${pct(g.share)} of customers · ${fmt(g.n)}</div>
+      <h3 style="margin:6px 0 0">${g.segment}</h3><div class="rate">${pct(t.rate)}</div><div class="share">bought again within 90 days of ${date(w.test)}</div>
+      <div class="what">${what[g.segment]} Today: median ${fmt(g.medRecency)} days since the last trip; median PHP ${fmt(g.medMonetary, 2)} spent.</div></div>`; }).join("");
+    const labs = [`Earlier window (90 days from ${date(w.train)})`, `Later window (90 days from ${date(w.test)})`];
+    $("segKey").innerHTML = `<span class="key"><i style="background:var(--series-1)"></i>${labs[0]}</span><span class="key"><i style="background:var(--series-2)"></i>${labs[1]}</span>`;
+    $("chSeg").replaceChildren(chartSegments(r.segments.train, r.segments.test, labs));
+
+    // 04 factors
+    const ft = r.factors.train, fl = r.factors.test;
+    const dec = (f) => (f.reject ? (f.meaningful ? '<span class="pill yes">Meaningful link</span>' : "Significant, but weak") : '<span class="muted">No link found</span>');
+    const rates = (f) => f.key === "region_group" ? f.rows.map((x) => `${x.v} ${pct(x.ret / x.n)}`).join(" · ")
+      : `${pct(f.rows.find((x) => x.v === 1)?.ret / f.rows.find((x) => x.v === 1)?.n)} with · ${pct(f.rows.find((x) => x.v === 0)?.ret / f.rows.find((x) => x.v === 0)?.n)} without`;
+    $("factorTable").innerHTML = `<thead><tr><th>Factor</th><th>Bought again (earlier window)</th><th class="r">χ²</th><th class="r">Cramér's V</th><th>Earlier window</th><th>Later window</th></tr></thead><tbody>` +
+      ft.map((f, i) => `<tr><td>${f.label}</td><td>${rates(f)}</td><td class="r">${f.chi.toFixed(2)}</td><td class="r">${f.V.toFixed(3)}</td><td>${dec(f)}</td><td>${dec(fl[i])}</td></tr>`).join("") + "</tbody>";
+    const strong = ft.filter((f) => f.meaningful);
+    $("factorNote").textContent = strong.length
+      ? `${strong.map((f) => f.label).join(", ")} reached the study's threshold for a meaningful link.`
+      : `None of the eight factors is meaningfully linked to coming back (largest Cramér's V ${Math.max(...ft.map((f) => f.V)).toFixed(3)}). How often and how recently a customer bought matter far more, which is why the lists below rank customers by those.`;
+
+    // 05 model check
+    const c = r.check;
+    $("checkNote").textContent = `The model (logistic regression, as in the study) learned from customers at ${date(w.train)} and was then checked on what customers actually did after ${date(w.test)}. It is compared with a simple rule (${c.baseline.rule.minTrips} or more trips and a purchase within the last ${c.baseline.rule.maxDays} days) and with random choice.`;
+    $("chCheck").replaceChildren(chartHBars([
+      { label: "Prediction model", value: c.lr.prauc, text: c.lr.prauc.toFixed(3), color: css("--series-1"),
+        tip: "<b>Prediction model</b><br>Logistic regression, as in the study" },
+      { label: "Simple ranking", value: c.rf.prauc, text: c.rf.prauc.toFixed(3), color: css("--teal"),
+        tip: "<b>Simple ranking</b><br>More shopping trips first, then the most recent. No model." },
+      { label: "Simple rule", value: c.baseline.prauc, text: c.baseline.prauc.toFixed(3), color: css("--axis"),
+        tip: `<b>Simple rule</b><br>${c.baseline.rule.minTrips} or more trips and a purchase within ${c.baseline.rule.maxDays} days` },
+      { label: "Random choice", value: c.baseRate, text: c.baseRate.toFixed(3), color: css("--axis"),
+        tip: "<b>Random choice</b><br>Equals the share of customers who bought again" },
+    ], { left: 130 }));
+    $("liftTiles").innerHTML = `<div class="tile"><div class="label">Bought again among the top 10%</div><div class="val">${pct(c.lr.top.rate)}</div><div class="note">against ${pct(c.baseRate)} of all customers</div></div>
+      <div class="tile"><div class="label">Times more likely than average</div><div class="val">${c.lr.top.lift.toFixed(2)}×</div><div class="note">${pct(c.lr.top.share)} of all returners were in this 10%</div></div>`;
+    const lapsed = c.bySegment.find((x) => x.segment === "Lapsed one-time buyers");
+    $("segFound").textContent = `Blind spot: of the ${fmt(lapsed.returners)} lapsed one-time buyers who came back, ${fmt(lapsed.found)} were in the top 10%. Reach this group with low-cost broadcasts, not individual messages.`;
+
+    // rolling check: model against the simple ranking on every month the file allows
+    const sign = (v) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(3);
+    $("rollTable").innerHTML = `<thead><tr><th>Check date</th><th class="r">Customers</th><th class="r">Bought again</th><th class="r">Prediction model</th><th class="r">Simple ranking</th><th class="r">Model − ranking</th><th class="r">Simple rule</th><th class="r">Random choice</th></tr></thead><tbody>` +
+      c.rolling.map((x) => `<tr><td>${date(x.testCut)}</td><td class="r">${fmt(x.customers)}</td><td class="r">${fmt(x.returners)}</td><td class="r"><b>${x.lr.toFixed(3)}</b></td><td class="r">${x.ranking.toFixed(3)}</td><td class="r">${sign(x.lr - x.ranking)}</td><td class="r">${x.rule.toFixed(3)}</td><td class="r">${x.baseRate.toFixed(3)}</td></tr>`).join("") + "</tbody>";
+    const v = c.versusRanking, n = c.rolling.length, beatsRule = c.rolling.filter((x) => x.lr > x.rule && x.lr > x.baseRate).length;
+    const MEANINGFUL = 0.005;   // the study's bar for a meaningful PR-AUC gain (Section 3.6)
+    const gainTxt = `On average the model scored ${sign(v.mean)} against the simple ranking (95% interval ${sign(v.lo)} to ${sign(v.hi)}) and was ahead in ${v.ahead} of ${n} ${n === 1 ? "check" : "checks"}.`;
+    $("rollNote").textContent = `The model beat the simple rule and random choice in ${beatsRule} of ${n} ${n === 1 ? "check" : "checks"}. ` + gainTxt + " " +
+      (v.mean >= MEANINGFUL && v.lo > 0 ? "The model ranks customers meaningfully better than the simple ranking, so use the model's lists."
+        : v.mean <= -MEANINGFUL && v.hi < 0 ? "The simple ranking did better than the model on this file. Treat the model's lists with caution and prefer the ranking."
+        : `The difference is below ${MEANINGFUL}, the size the study treats as meaningful, so the two are about level. The model's lists can be used, and if the model cannot be run, sorting customers by number of trips and then by the latest purchase works almost as well.`);
+
+    // calibration: chance of buying again, checked on the later window
+    const cal = c.calibration.platt, raw = c.calibration.raw;
+    $("calTiles").innerHTML = [
+      ["Top 10%: predicted chance", pct(cal.topPredicted), `actual: ${pct(cal.topObserved)} bought again`],
+      ["All customers: predicted chance", pct(cal.predicted), `actual: ${pct(cal.observed)} bought again`],
+      ["Raw score, for comparison", raw.predicted.toFixed(3), "average raw score; it is not a chance"],
+    ].map(([l, val, note]) => `<div class="tile"><div class="label">${l}</div><div class="val">${val}</div><div class="note">${note}</div></div>`).join("");
+    const shift = cal.observed - cal.predicted, rateUp = r.drift[0].later > r.drift[0].earlier;
+    const topGap = Math.abs(cal.topObserved - cal.topPredicted);
+    $("calNote").textContent = (topGap < 0.03 ? "For the customers most likely to return, the chance was close to what happened. " : `For the customers most likely to return, the chance was off by ${(100 * topGap).toFixed(1)} points. `) +
+      (Math.abs(shift) < 0.005 ? "Overall it also matched what happened."
+        : (shift > 0) === rateUp
+          ? `Overall it was ${shift > 0 ? "lower" : "higher"} than what happened, because the shop's return rate ${rateUp ? "rose" : "fell"} between the two windows (${pct(r.drift[0].earlier)} to ${pct(r.drift[0].later)}). This is why the chances in the lists below are refitted on the latest complete 90 days.`
+          : `Overall it was ${shift > 0 ? "lower" : "higher"} than what happened (${pct(cal.predicted)} against ${pct(cal.observed)}). This is why the chances in the lists below are refitted on the latest complete 90 days.`);
+
+    // 07 drift between the windows
+    $("driftSub").textContent = `Share of customers at the earlier cutoff (${date(w.train)}) and the later cutoff (${date(w.test)}). The model learns from the past, so a large change in the shop's customers means the lists should be read with more care.`;
+    $("driftTable").innerHTML = `<thead><tr><th>Share of customers</th><th class="r">${date(w.train)}</th><th class="r">${date(w.test)}</th><th class="r">Change (points)</th><th></th></tr></thead><tbody>` +
+      r.drift.map((d) => `<tr class="${d.large ? "mark" : ""}"><td>${d.label}</td><td class="r">${pct(d.earlier)}</td><td class="r">${pct(d.later)}</td><td class="r">${(d.change >= 0 ? "+" : "−") + Math.abs(100 * d.change).toFixed(1)}</td><td>${d.large ? '<span class="pill warn">Large change</span>' : ""}</td></tr>`).join("") + "</tbody>";
+    const big = r.drift.filter((d) => d.large);
+    $("driftNote").textContent = big.length
+      ? `${big.length} ${big.length === 1 ? "share" : "shares"} changed by 10 points or more: ${big.map((d) => d.label.toLowerCase()).join("; ")}. Before using the lists, check whether the lateness and discount settings still fit the shop, and keep the hold-out groups so the effect can be measured.`
+      : "No share changed by 10 points or more, so the lists rest on a stable picture of the shop.";
+
+    // 06 lists
+    const now = r.now;
+    const byRank = now.slice().sort((a, b) => a.rank - b.rank);
+    lists = {
+      invite: { name: "Invite to LIVE", rows: byRank.slice(0, Math.round(0.1 * now.length)),
+        note: "Top 10 percent of customers by predicted chance of buying again. Send a personal invitation or follow-up before each LIVE session." },
+      second: { name: "Second-order prompt", rows: byRank.filter((x) => x.frequency === 1 && x.recency <= 30),
+        note: "Customers with one purchase made within the last 30 days. The chance of a second purchase falls quickly after the first month, so prompt them now." },
+      preorder: { name: "Pre-order updates", rows: byRank.filter((x) => x.preorder_last === 1 && x.recency <= 30),
+        note: "Customers whose latest purchase, within the last 30 days, included a pre-order item. Pre-order buyers came back less often; give them clear dispatch dates and status updates." },
+      lapsed: { name: "Lapsed buyers", rows: byRank.filter((x) => x.segment === "Lapsed one-time buyers"),
+        note: "One purchase, made long ago. Individual messages are not worth the effort for this group: post LIVE schedules and announcements instead. The list is for reference and for counting returns later." },
+    };
+    // Each list gets its own copy of the rows, so a customer on two lists keeps a separate random draw in each
+    Object.values(lists).forEach((l, i) => { l.rows = l.rows.map((c) => ({ ...c })); holdout(l.rows, 42 + i); });
+    $("tabs").innerHTML = Object.entries(lists).map(([k, l]) => `<button class="tab" role="tab" data-k="${k}" aria-selected="false">${l.name} · ${fmt(l.rows.length)}</button>`).join("");
+    $("tabs").querySelectorAll(".tab").forEach((b) => (b.onclick = () => pick(b.dataset.k)));
+    pick("invite");
+    plan();
+
+    $("resTable").innerHTML = ""; $("resFoot").textContent = ""; $("listErr").classList.add("hidden");
+    $("foot").innerHTML = `Method: BALIK-SUKI study (CRISP-DM). Purchase occasion = orders within ${BalikEngine.constants.T1_HOURS} hours; outcome = buying again within ${BalikEngine.constants.N_DAYS} days; lateness = above the 75th percentile of the region group or order type; logistic regression with L2 penalty (C = ${BalikEngine.constants.LR_C}) and balanced class weights; chance of buying again = Platt scaling fitted on out-of-fold scores of the latest complete 90 days; K-Means with k = ${BalikEngine.constants.K}; random seed ${BalikEngine.constants.SEED}. Results are associations from past orders and do not show cause and effect; only the hold-out comparison in section 09 tests whether an action works.`;
+    $("out").scrollIntoView({ behavior: "smooth" });
+  }
+  function holdout(rows, seed) {   // random 10% hold-out, reproducible
+    let a = seed; const rnd = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const idx = rows.map((_, i) => i); for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    const k = Math.round(0.1 * rows.length); rows.forEach((r) => (r.group = "Contact")); idx.slice(0, k).forEach((i) => (rows[i].group = "Hold out"));
+  }
+  const COLS = [["group", "Action"], ["id", "Customer code"], ["lastOrderId", "Latest order ID"], ["lastOrderAt", "Latest order"], ["frequency", "Shopping trips"], ["recency", "Days since last trip"], ["segment", "Customer group"], ["chance", "Chance of buying again"], ["rank", "Rank"]];
+  const RIGHT = ["frequency", "recency", "rank", "chance"];
+  function renderTable(rows) {
+    const cell = (r, c) => c === "group" ? `<span class="pill ${r.group === "Hold out" ? "hold" : "yes"}">${r.group}</span>` : c === "lastOrderAt" ? date(r[c]) : c === "chance" ? pct(r[c]) : esc(r[c]);
+    return `<thead><tr>${COLS.map(([c, h]) => `<th class="${RIGHT.includes(c) ? "r" : ""}">${h}</th>`).join("")}</tr></thead><tbody>` +
+      rows.slice(0, 25).map((r) => `<tr>${COLS.map(([c]) => `<td class="${RIGHT.includes(c) ? "r" : ""}">${cell(r, c)}</td>`).join("")}</tr>`).join("") + "</tbody>";
+  }
+  function pick(k) {
+    current = k; const l = lists[k];
+    $("tabs").querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", b.dataset.k === k));
+    $("listNote").textContent = l.note;
+    $("listTable").innerHTML = renderTable(l.rows);
+    const ho = l.rows.filter((r) => r.group === "Hold out").length;
+    $("listFoot").textContent = `${fmt(l.rows.length)} customers: ${fmt(l.rows.length - ho)} to contact, ${fmt(ho)} held out. ${l.rows.length > 25 ? "The first 25 are shown; the download has all of them." : ""} The chance is the chance of buying again within 90 days if the shop does nothing different.`;
+  }
+  function download(rows, name) {
+    const listDate = new Date(R.windows.now).toISOString().slice(0, 10);
+    const head = COLS.map(([, h]) => h).concat(["Score", "List date"]);
+    const lines = [head.join(",")].concat(rows.map((r) => COLS.map(([c]) => c === "lastOrderAt" ? new Date(r[c]).toISOString().slice(0, 10) : c === "lastOrderId" ? `="${r[c]}"` : c === "chance" ? (100 * r[c]).toFixed(1) + "%" : `"${String(r[c]).replace(/"/g, '""')}"`).concat([r.score.toFixed(4), listDate]).join(",")));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv" }));
+    a.download = `balik-suki_${name}_${listDate}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  $("dl").onclick = () => { const l = lists[current]; if (l) download(l.rows, current); };
+
+  // ---- voucher planner: contact a customer when chance x profit exceeds the cost (Section 5.2) ----
+  let planRows = [];
+  function plan() {
+    if (!R) return;
+    const cost = Math.max(0, +$("cost").value || 0), margin = Math.max(0, +$("margin").value || 0);
+    if (!(margin > 0)) { $("planTiles").innerHTML = ""; $("planNote").textContent = "Enter the profit on a repeat purchase (more than zero)."; planRows = []; $("dlPlan").disabled = true; return; }
+    const cut = cost / margin;
+    planRows = R.now.filter((c) => c.chance >= cut).sort((a, b) => a.rank - b.rank).map((c) => ({ ...c }));
+    holdout(planRows, 46);
+    const contact = planRows.filter((x) => x.group === "Contact"), exp = contact.reduce((a, x) => a + x.chance, 0);
+    $("planTiles").innerHTML = [
+      ["Break-even chance", pct(cut), `PHP ${fmt(cost)} ÷ PHP ${fmt(margin)}`],
+      ["Customers worth a voucher", fmt(planRows.length), `${pct(planRows.length / R.now.length)} of all customers; ${fmt(contact.length)} to contact, ${fmt(planRows.length - contact.length)} held out`],
+      ["Expected to buy again anyway", fmt(exp, 0), contact.length ? `average chance ${pct(exp / contact.length)} among those contacted` : "no one above the break-even chance"],
+    ].map(([l, val, note]) => `<div class="tile"><div class="label">${l}</div><div class="val">${val}</div><div class="note">${note}</div></div>`).join("");
+    $("dlPlan").disabled = !planRows.length;
+    $("planNote").textContent = planRows.length
+      ? `Spending PHP ${fmt(contact.length * cost)} on ${fmt(contact.length)} vouchers is covered if those customers' repeat purchases bring PHP ${fmt(exp * margin)} of profit. The chance assumes the shop does nothing different; the hold-out group shows how many extra purchases the voucher really adds.`
+      : `No customer has a chance of buying again above ${pct(cut)}. At this cost, a voucher is not expected to pay for itself; use low-cost broadcasts instead.`;
+  }
+  ["input", "change"].forEach((e) => { $("cost").addEventListener(e, plan); $("margin").addEventListener(e, plan); });
+  $("dlPlan").onclick = () => planRows.length && download(planRows, "voucher");
+
+  // ---- results of earlier lists: Contact against Hold out, using the newly uploaded export ----
+  $("pickList").onclick = () => $("listFile").click();
+  $("listFile").onchange = async () => {
+    const files = [...$("listFile").files]; $("listFile").value = ""; $("listErr").classList.add("hidden");
+    if (!R || !files.length) return;
+    const out = [], errs = [];
+    for (const f of files) {
+      try {
+        const m = /(\d{4})-(\d{2})-(\d{2})/.exec(f.name), fileDate = m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : null;
+        const rows = BalikEngine.parseCSV(await f.text());
+        out.push({ name: f.name, ...BalikEngine.checkList(R.lookup, rows, R.stats.last, fileDate) });
+      } catch (e) { errs.push(`${f.name}: ${e.message}`); }
+    }
+    if (errs.length) { $("listErr").textContent = errs.join(" "); $("listErr").classList.remove("hidden"); }
+    if (!out.length) return;
+    const reading = (x) => x.lo > 0 ? '<span class="pill yes">Action helps</span>'
+      : x.hi < 0 ? '<span class="pill hold">Contacted bought less</span>'
+      : x.days < 90 ? '<span class="pill warn">Too early to tell</span>' : '<span class="pill">No clear difference</span>';
+    $("resTable").innerHTML = `<thead><tr><th>List</th><th>List date</th><th class="r">Days so far</th><th class="r">Contacted: bought again</th><th class="r">Held out: bought again</th><th class="r">Difference (95% interval)</th><th>Reading</th></tr></thead><tbody>` +
+      out.map((x) => `<tr><td>${esc(x.name)}</td><td>${date(x.date)}</td><td class="r">${x.days} of 90</td><td class="r">${pct(x.contact.ret / x.contact.n)} <span class="muted">(${fmt(x.contact.ret)} of ${fmt(x.contact.n)})</span></td><td class="r">${pct(x.hold.ret / x.hold.n)} <span class="muted">(${fmt(x.hold.ret)} of ${fmt(x.hold.n)})</span></td><td class="r">${pts(x.diff)} points (${pts(x.lo)} to ${pts(x.hi)})</td><td>${reading(x)}</td></tr>`).join("") + "</tbody>";
+    const missing = out.reduce((a, x) => a + x.missing, 0);
+    $("resFoot").textContent = `"Action helps" means the contacted group bought again more often and the whole 95% interval is above zero; because the hold-out group was chosen at random, this difference shows the effect of the action. Hold-out groups are small, so a clear result may need several months of lists.` +
+      (missing ? ` ${fmt(missing)} customers could not be found in this export (their latest order is no longer in it) and were left out.` : "");
+  };
+})();
+</script>
+</body>
+</html>

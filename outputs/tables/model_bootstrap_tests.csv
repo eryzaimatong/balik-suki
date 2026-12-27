@@ -1,0 +1,4 @@
+hypothesis,model,PR-AUC difference vs. baseline,5th percentile,95% interval,decision,F1 difference vs. baseline,F1 difference 95% interval,PR-AUC difference vs. RF ranking,vs. RF ranking 95% interval,deployment rule met
+H₀₉,Logistic Regression,0.07630826234031088,0.06314016982780331,0.061 to 0.095,Reject H₀,0.018376506837348927,0.002 to 0.035,0.013594307369429903,0.005 to 0.022,True
+H₀₁₀,Random Forest,0.06096525059014268,0.04906382982989376,0.047 to 0.078,Reject H₀,0.011677337649147496,-0.007 to 0.030,-0.0017487043807382918,-0.015 to 0.011,True
+—,Gradient Boosting,0.05574710803069918,0.04379158277442785,0.042 to 0.074,(not pre-specified) above,0.004812708849149416,-0.016 to 0.025,-0.006966846940181792,-0.018 to 0.005,True

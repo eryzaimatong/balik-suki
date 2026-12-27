@@ -1,0 +1,6 @@
+stage,count,note
+Item rows,37596,one row per order line
+Orders,29944,1.26 lines per order on average
+Orders linked to a buyer,29809,135 orders without username excluded
+Purchases linked to a buyer,29808,1 zero-value order excluded (D3)
+Customers,21883,1.36 purchases per customer on average

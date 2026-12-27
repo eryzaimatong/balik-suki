@@ -1,0 +1,14 @@
+{
+  "lr": {
+    "C": 0.01
+  },
+  "rf": {
+    "max_depth": 10,
+    "min_samples_leaf": 20
+  },
+  "gb": {
+    "learning_rate": 0.03,
+    "max_leaf_nodes": 7,
+    "min_samples_leaf": 100
+  }
+}

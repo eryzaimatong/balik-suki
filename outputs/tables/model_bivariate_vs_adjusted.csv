@@ -1,0 +1,9 @@
+factor,bivariate decision,Cramér's V,adjusted OR,adjusted p
+"(a) Late delivery, last occasion",Reject H₀,0.031,0.85 (0.68 to 1.04),0.117
+"(b) Late processing, last occasion",Fail to reject H₀,0.017,1.04 (0.85 to 1.27),0.715
+"(c) Pre-order, last occasion",Reject H₀,0.07,0.64 (0.50 to 0.81),< 0.001
+(d) Prior return or refund,Reject H₀,0.025,0.88 (0.55 to 1.40),0.584
+"(e) Cash on delivery, last occasion",Reject H₀,0.027,0.84 (0.71 to 1.00),0.049
+"(f) High seller discount, last occasion",Reject H₀,0.042,0.91 (0.72 to 1.15),0.422
+"(g) LIVE, last occasion",Fail to reject H₀,0.003,1.25 (0.98 to 1.59),0.076
+(h) Region group,Fail to reject H₀,0.008,—,min 0.430 over 3 indicators

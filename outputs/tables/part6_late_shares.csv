@@ -1,0 +1,7 @@
+threshold,period,% late delivery,% late processing
+75th pct (adopted),Before training cutoff,25.0,25.0
+75th pct (adopted),Training target window,12.3,12.6
+75th pct (adopted),Test target window,10.2,16.9
+90th pct (sensitivity),Before training cutoff,10.0,10.0
+90th pct (sensitivity),Training target window,4.8,1.6
+90th pct (sensitivity),Test target window,3.6,7.0

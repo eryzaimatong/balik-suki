@@ -1,0 +1,7 @@
+N (days),test cutoff,training cutoff,history before training cutoff (months),feasible (>= 6 months history),% of repeat trips within N,% (only gaps with 180+ days follow-up)
+30,2026-10-01,2026-09-01,10,True,58.9,53.5
+60,2026-09-01,2026-07-01,8,True,72.6,66.4
+90,2026-08-01,2026-05-01,6,True,80.1,74.1
+120,2026-07-01,2026-03-01,4,False,85.6,80.5
+150,2026-06-01,2026-01-01,2,False,89.3,85.2
+180,2026-05-01,2025-11-01,0,False,91.7,88.5

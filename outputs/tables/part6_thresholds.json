@@ -1,0 +1,24 @@
+{
+  "T5_delivery_p75_days": {
+    "Metro Manila": 1.1375,
+    "Rest of Luzon": 1.2708,
+    "Visayas": 5.837,
+    "Mindanao": 7.0842
+  },
+  "T5_delivery_p90_days": {
+    "Metro Manila": 1.3744,
+    "Rest of Luzon": 2.0869,
+    "Visayas": 7.2083,
+    "Mindanao": 8.8626
+  },
+  "T5_processing_p75_days": {
+    "Normal": 0.9106,
+    "Pre-order": 2.0218
+  },
+  "T5_processing_p90_days": {
+    "Normal": 1.105,
+    "Pre-order": 3.5292
+  },
+  "high_discount_rate_above": 0.261153,
+  "computed_from": "purchases created before 2026-05-01"
+}

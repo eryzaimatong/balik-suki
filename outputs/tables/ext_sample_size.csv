@@ -1,0 +1,13 @@
+quantity,value
+parameters,18.0
+prevalence (training),0.04756934088875634
+Cox-Snell R2 of the fitted model,0.027162790329828712
+criterion (i) shrinkage 0.9,5873.581498394383
+criterion (ii) optimism 0.05,4146.789904662222
+criterion (iii) risk margin 0.01,1740.494453911899
+criterion (iv) 10 events per parameter,3783.9498432601877
+required,5873.581498394383
+max Cox-Snell R2,0.31790770017212966
+training customers,13412.0
+training returners,638.0
+events per parameter,35.44444444444444

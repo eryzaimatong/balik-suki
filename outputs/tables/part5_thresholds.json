@@ -1,0 +1,8 @@
+{
+  "T1_hours": 3,
+  "N_days": 90,
+  "train_cutoff": "2026-05-01",
+  "test_cutoff": "2026-08-01",
+  "train_returners": 638,
+  "test_returners": 910
+}

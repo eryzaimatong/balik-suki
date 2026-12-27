@@ -1,0 +1,7 @@
+check,value,trips,training returners,training base rate %,test returners,test base rate %
+T1,1.5 h,28590,638,4.76,910,5.7
+T1,3 h (adopted),28564,638,4.76,910,5.7
+T1,6 h,28547,638,4.76,910,5.7
+T2,N = 60,28564,599,4.03,717,3.96
+T2,N = 90 (adopted),28564,638,4.76,910,5.7
+T2,N = 120 [only 4 months history],28564,866,8.55,999,6.72

@@ -1,0 +1,3 @@
+model,mean gain over single snapshot,windows ahead (of 3),mean stacked PR-AUC,mean R-F ranking PR-AUC (same windows),rule met (mean gain >= 0.005 and ahead in >= 2)
+Logistic Regression,-0.001851245493410573,0,0.14857481606900974,0.14916884534366082,False
+Gradient Boosting,0.0067786182224487445,3,0.13767703662269853,0.14916884534366082,True

@@ -1,0 +1,11 @@
+payment,orders,pct_paid_at_delivery,pct_paid_within_1h_of_checkout
+Cash on delivery,18512,100.0,0.0
+PayLater,3945,0.0,99.9
+Credit/debit card,3351,0.0,99.6
+GCash,3216,0.0,99.6
+TikTok Shop Balance,433,0.0,100.0
+Paymaya,278,0.0,100.0
+DirectDebit,98,0.0,100.0
+Credit/debit card + TikTok Shop Balance,69,0.0,100.0
+PayLater + TikTok Shop Balance,35,0.0,100.0
+Credit/debit card + PayLater,5,0.0,100.0

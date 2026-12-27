@@ -1,0 +1,22 @@
+# Privacy (RA 10173): never share raw or row-level data
+data/
+upload/
+*.csv
+!outputs/tables/*.csv
+!v2_story/outputs/tables/*.csv
+
+# Environment and editor files
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.vscode/
+~$*
+
+# Working documents, drafts and presentations stay off the repository
+*.docx
+*.pptx
+*.pdf
+docs/*.png
+docs/BALIK-SUKI_Eryza_Script_and_Drill.md
+docs/BALIK-SUKI_Defense_Deck_Changes.md
+outputs/figures/send_to_team/

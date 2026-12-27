@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Nothing on this page may contact the internet: the order file stays on this computer. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; worker-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>BALIK-SUKI · Customer Return Dashboard</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f4ef; --surface: #ffffff; --surface-2: #efece5; --line: #dedad1;
+  --ink: #1b1b22; --ink-2: #5d5d68; --ink-3: #8a8a94;
+  --accent: #fe2c55; --accent-ink: #b0123a; --teal: #0d8f98;
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894;
+  --good: #0a7d2c; --warn-bg: #fff4d6; --warn-ink: #7a5300;
+  --grid: #ebe8e1; --axis: #b9b5ac;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #121217; --surface: #1c1c24; --surface-2: #262630; --line: #33333f;
+    --ink: #efeff2; --ink-2: #a9a9b5; --ink-3: #7c7c8a;
+    --accent: #ff4d6d; --accent-ink: #ff8fa3; --teal: #35c2cb;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
+    --good: #3fbf62; --warn-bg: #3a3018; --warn-ink: #f2cf7a;
+    --grid: #2a2a34; --axis: #555561;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.55 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 28px 24px 64px; }
+header.top { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap;
+  padding-bottom: 18px; border-bottom: 2px solid var(--ink); }
+.brand { font-weight: 800; letter-spacing: .14em; font-size: 13px; color: var(--accent); }
+h1 { margin: 4px 0 0; font-size: 30px; line-height: 1.15; letter-spacing: -.01em; }
+.lede { color: var(--ink-2); max-width: 640px; margin: 8px 0 0; }
+.lock { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--ink-2); max-width: 300px; }
+.lock svg { flex: none; }
+h2 { font-size: 21px; margin: 0; letter-spacing: -.005em; }
+h3 { font-size: 15px; margin: 0 0 6px; }
+.sec { margin-top: 40px; }
+.sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 14px; }
+.num { font: 700 12px/1 ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--accent); letter-spacing: .08em; }
+.sub { color: var(--ink-2); margin: 4px 0 16px; max-width: 760px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+.grid { display: grid; gap: 14px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 820px) { .g2, .g3, .g4 { grid-template-columns: 1fr; } }
+
+/* upload */
+.drop { margin-top: 28px; border: 2px dashed var(--axis); border-radius: 14px; background: var(--surface);
+  padding: 34px 24px; text-align: center; transition: border-color .15s, background .15s; }
+.drop.over { border-color: var(--accent); background: var(--surface-2); }
+.drop p { margin: 6px 0; color: var(--ink-2); }
+.drop strong { color: var(--ink); font-size: 17px; }
+button, .btn { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 9px 16px; cursor: pointer;
+  background: var(--ink); color: var(--bg); }
+button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+button:focus-visible, .tab:focus-visible { outline: 3px solid var(--series-1); outline-offset: 2px; }
+.status { margin-top: 14px; font-size: 14px; color: var(--ink-2); min-height: 22px; }
+.err { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 12px 16px; margin-top: 14px; }
+
+/* process */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
+@media (max-width: 900px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+.steps li { position: relative; padding: 14px 14px 14px 0; }
+.steps li::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--line); }
+.steps li.done::before { background: var(--teal); }
+.steps .k { font: 700 11px/1 ui-monospace, Consolas, monospace; color: var(--teal); letter-spacing: .08em; margin-top: 8px; }
+.steps .t { font-weight: 700; margin: 6px 0 2px; }
+.steps .v { font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+.steps .d { font-size: 12.5px; color: var(--ink-2); }
+
+/* tiles */
+.tile .label { font-size: 13px; color: var(--ink-2); }
+.tile .val { font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; margin: 4px 0 2px; }
+.tile .note { font-size: 12.5px; color: var(--ink-3); }
+
+/* segments */
+.seg { border-top: 4px solid var(--c); }
+.seg .share { font-size: 13px; color: var(--ink-2); }
+.seg .rate { font-size: 34px; font-weight: 800; letter-spacing: -.02em; }
+.seg .what { font-size: 13.5px; color: var(--ink-2); margin-top: 6px; }
+.key { display: inline-flex; gap: 6px; align-items: center; margin-right: 14px; font-size: 13px; color: var(--ink-2); }
+.key i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+/* tables */
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th { text-align: left; font-weight: 700; color: var(--ink-2); font-size: 12.5px; border-bottom: 1.5px solid var(--ink); padding: 8px 10px 6px; }
+td { padding: 7px 10px; border-bottom: 1px solid var(--line); }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+.pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); }
+.pill.yes { background: color-mix(in srgb, var(--teal) 16%, transparent); color: var(--teal); }
+.pill.hold { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-ink); }
+.tablewrap { overflow-x: auto; }
+
+/* tabs */
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.tab { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink-2); cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.listhead { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 12px; }
+.listhead p { margin: 0; color: var(--ink-2); max-width: 680px; }
+
+/* charts */
+svg text { fill: var(--ink-2); font-size: 11.5px; font-family: inherit; }
+svg .val { fill: var(--ink); font-weight: 700; }
+.tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12.5px; padding: 7px 10px;
+  border-radius: 8px; opacity: 0; transition: opacity .08s; z-index: 10; max-width: 260px; }
+.callout { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; margin: 14px 0 0; color: var(--ink); }
+.muted { color: var(--ink-2); }
+.plan { display: flex; gap: 18px; flex-wrap: wrap; margin: 12px 0 14px; }
+.plan label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink-2); font-weight: 600; }
+.plan input { font: inherit; font-size: 16px; width: 170px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface-2); color: var(--ink); }
+.plan input:focus-visible { outline: 3px solid var(--series-1); outline-offset: 1px; }
+.pill.warn { background: var(--warn-bg); color: var(--warn-ink); }
+tr.mark td { background: color-mix(in srgb, var(--warn-bg) 55%, transparent); }
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink-3); }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="brand">BALIK-SUKI</div>
+      <h1>Who will come back to the shop?</h1>
+      <p class="lede">Upload the Completed Orders export from the TikTok Shop Seller Center. The page repeats the study's analysis on it and gives lists of customers to invite back.</p>
+    </div>
+    <div class="lock">
+      <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      <span>The file is read on this computer only. Nothing is uploaded or sent anywhere, and names, phone numbers and addresses are removed as soon as the file is opened.</span>
+    </div>
+  </header>
+
+  <section class="drop" id="drop">
+    <strong>Drop the order export here</strong>
+    <p>CSV or Excel (.xlsx), about one year of completed orders</p>
+    <p style="margin-top:14px"><button id="pick" type="button">Choose file</button>
+      <input id="file" type="file" accept=".csv,.xlsx" class="hidden"></p>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <div class="err hidden" id="err" role="alert"></div>
+  </section>
+
+  <main id="out" class="hidden">
+    <section class="sec">
+      <div class="sec-head"><span class="num">01</span><h2>How the file was processed</h2></div>
+      <p class="sub" id="processNote"></p>
+      <ol class="steps" id="steps"></ol>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><span class="num">02</span><h2>The customers at a glance</h2></div>
+      <p class="sub" id="profileNote"></p>
+      <div class="grid g4" id="tiles"></div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card"><h3>Orders per month</h3><div class="muted" style="font-size:13px">Completed orders with a value above zero</div><div id="chMonthly"></div></div>
+        <div class="card"><h3>Where the customers are</h3><div class="muted" style="font-size:13px">Share of customers by region of their latest order</div><div id="chRegion"></div></div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><span class="num">03</span><h2>Who brings the sales, and for how long</h2></div>
+      <p class="sub" id="repeatNote"></p>
+      <div class="grid g3" id="repeatTiles"></div>
+      <div class="card" style="margin-top:14px">
+        <h3>Share of new customers who have bought again, by days since their first purchase</h3>
+        <div class="muted" style="font-size:13px" id="curveNote"></div>
+        <div id="chCurve"></div>
+      </div>
+      <p class="callout" id="repeatCall"></p>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><span class="num">04</span><h2>Three kinds of customers</h2></div>
+      <p class="sub">Customers are grouped by how recently, how often and how much they bought (RFM analysis with K-Means, three groups, as in the study). The rate is the share who bought again within 90 days.</p>
+      <div class="grid g3" id="segCards"></div>
+      <div class="card" style="margin-top:14px">
+        <h3>Bought again within 90 days, by group</h3>
+        <div id="segKey" style="margin:4px 0 2px"></div>
+        <div id="chSeg"></div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><span class="num">05</span><h2>What is linked to coming back</h2></div>
+      <p class="sub">Each of the eight factors from the study is tested with a chi-square test (Bonferroni level α = 0.00625). A factor counts as meaningfully linked only if the test is significant and Cramér's V is at least 0.10. These are associations: they do not show that a factor causes customers to return.</p>
+      <div class="card tablewrap"><table id="factorTable"></table></div>
+      <p class="callout" id="factorNote"></p>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><span class="num">06</span><h2>Is the prediction worth using?</h2></div>
+      <p class="sub" id="checkNote"></p>
+      <div class="grid g2">
+        <div class="card"><h3>Ranking quality on the later window (PR-AUC)</h3><div class="muted" style="font-size:13px">Higher is better. A random choice scores the return rate.</div><div id="chCheck"></div></div>
+        <div class="card">
+          <h3>The top 10 percent of the ranking</h3>
+          <div class="grid g2" id="liftTiles" style="margin-top:8px"></div>
+          <p class="muted" style="font-size:13px;margin:12px 0 0" id="segFound"></p>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>The same check, repeated on every month the file allows</h3>
+        <div class="muted" style="font-size:13px">Each row fits the model on the customers three months before the check date, then checks it on what customers did in the 90 days after that date. PR-AUC; higher is better.</div>
+        <div class="tablewrap" style="margin-top:8px"><table id="rollTable"></table></div>
+        <p class="callout" id="rollNote"></p>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h3>How accurate is the chance of buying again?</h3>
+        <div class="muted" style="font-size:13px">The model's raw score only ranks customers. The page turns it into a chance with Platt scaling, fitted on scores the model gave to customers it had not seen, and checks that chance here on the later window.</div>
+        <div class="grid g3" id="calTiles" style="margin-top:10px"></div>
+        <p class="muted" style="font-size:13px;margin:12px 0 0" id="calNote"></p>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><span class="num">07</span><h2>Has the shop changed?</h2></div>
+      <p class="sub" id="driftSub"></p>
+      <div class="card tablewrap"><table id="driftTable"></table></div>
+      <p class="callout" id="driftNote"></p>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><span class="num">08</span><h2>Who to contact this month</h2></div>
+      <p class="sub">Each list sets aside a random 10 percent of customers as a <b>hold-out</b> group who are not contacted. Comparing how often the two groups buy again is the only way to know whether the action works. Use the order ID to find the customer in the Seller Center.</p>
+      <div class="card" style="margin-bottom:14px">
+        <h3>Who is worth a voucher?</h3>
+        <div class="muted" style="font-size:13px">Enter what one voucher or message costs and the profit the shop keeps on a repeat purchase. A customer is worth contacting when their chance of buying again is above cost ÷ profit. Use your own figures; the starting values are only examples.</div>
+        <div class="plan">
+          <label for="cost">Cost per voucher (PHP)<input type="number" id="cost" min="0" step="1" value="15"></label>
+          <label for="margin">Profit on a repeat purchase (PHP)<input type="number" id="margin" min="1" step="1" value="100"></label>
+        </div>
+        <div class="grid g3" id="planTiles"></div>
+        <div class="listhead" style="margin:12px 0 0"><p id="planNote" style="font-size:13px"></p><button type="button" id="dlPlan">Download this list (CSV)</button></div>
+      </div>
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div class="card">
+        <div class="listhead"><p id="listNote"></p><button type="button" id="dl">Download list (CSV)</button></div>
+        <div class="tablewrap"><table id="listTable"></table></div>
+        <p class="muted" style="font-size:12.5px;margin:10px 0 0" id="listFoot"></p>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><span class="num">09</span><h2>Did the earlier contacts work?</h2></div>
+      <div class="card">
+        <ol style="margin:0;padding-left:20px">
+          <li>Contact the customers marked <b>Contact</b> and do nothing special for those marked <b>Hold out</b>.</li>
+          <li>Keep the downloaded lists without renaming them. After 90 days, export the Completed Orders report again and upload it at the top of this page.</li>
+          <li>Then choose the earlier lists below. For each list the page compares the share of <b>Contact</b> customers who bought again with the share of <b>Hold out</b> customers who did. Only a clear difference shows that the action helps.</li>
+          <li>Upload a new export every month for fresh lists. The model and the chances are refitted on the latest complete 90 days each time, as in the study's deployment plan.</li>
+        </ol>
+        <p style="margin:16px 0 0"><button type="button" class="ghost" id="pickList">Choose earlier lists (CSV)</button>
+          <input id="listFile" type="file" accept=".csv" multiple class="hidden"></p>
+        <div class="err hidden" id="listErr" role="alert"></div>
+        <div class="tablewrap" style="margin-top:12px"><table id="resTable"></table></div>
+        <p class="muted" style="font-size:12.5px;margin:10px 0 0" id="resFoot"></p>
+      </div>
+    </section>
+
+    <footer id="foot"></footer>
+  </main>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script id="engine">
+/*
+ * BALIK-SUKI analysis engine.
+ * Reproduces the study pipeline (Chapters 3 to 5) on a TikTok Shop Completed Orders export:
+ *   privacy cleaning -> orders -> purchase occasions -> customers -> segments -> factor tests
+ *   -> model check (training window vs. later test window) -> scores for the current customers.
+ * Runs entirely on the user's computer. No data leaves the browser.
+ * The same file is loaded by the dashboard page and by the Node test (dashboard/test/check_engine.js).
+ */
+(function (root) {
+  "use strict";
+
+  // ---- Study constants (Chapter 3 and Chapter 4) ----------------------------------------------
+  const T1_HOURS = 3;          // purchase occasion window (Section 3.9)
+  const N_DAYS = 90;           // prediction window (Section 3.9)
+  const LR_C = 0.01;           // L2 strength selected by cross-validation (Table 8)
+  const K = 3;                 // K-Means clusters (Section 5.3)
+  const SEED = 42;
+  const DAY = 86400000;
+  const HOUR = 3600000;
+
+  const REGION_GROUP = {
+    "Metro Manila": "Metro Manila", "Calabarzon": "Rest of Luzon", "Central Luzon": "Rest of Luzon",
+    "Gitnang Luzon": "Rest of Luzon", "Ilocos": "Rest of Luzon", "Cagayan Valley": "Rest of Luzon",
+    "Cordillera": "Rest of Luzon", "La Cordillera": "Rest of Luzon", "Bicol": "Rest of Luzon",
+    "Mimaropa": "Rest of Luzon", "Southwestern Tagalog": "Rest of Luzon", "Central Visayas": "Visayas",
+    "Western Visayas": "Visayas", "Eastern Visayas": "Visayas", "Davao": "Mindanao",
+    "Northern Mindanao": "Mindanao", "Caraga": "Mindanao", "Soccsksargen": "Mindanao",
+    "Zamboanga Peninsula": "Mindanao", "BARMM": "Mindanao",
+  };
+  const REGIONS = ["Metro Manila", "Rest of Luzon", "Visayas", "Mindanao"];
+
+  // Columns dropped on reading, before anything else happens (RA 10173; Section 3.4)
+  const DIRECT_IDENTIFIERS = ["Recipient", "Phone #", "Detail Address", "Additional address information", "Barangay"];
+  const INDIRECT_IDENTIFIERS = ["Tracking ID", "Buyer Message", "Request Tax Invoice", "Seller Note",
+                                "Checked Marked by", "Warehouse Name"];
+  // The only columns the analysis reads
+  const NEEDED = ["Order ID", "Buyer Username", "Created Time", "Shipped Time", "Delivered Time",
+                  "Normal or Pre-order", "Payment Method", "Region", "Order Amount", "Order Refund Amount",
+                  "SKU Seller Discount", "SKU Subtotal Before Discount", "Cancelation/Return Type",
+                  "Order Channel", "Creator Handle"];
+
+  const NUMERIC = ["recency", "frequency", "monetary", "avg_order_value", "tenure", "share_late_delivery", "share_live"];
+  const BINARY = ["late_delivery_last", "late_processing_last", "preorder_last", "prior_return",
+                  "cod_last", "high_discount_last", "live_last", "creator_order"];
+  const FACTORS = [
+    ["late_delivery_last", "Late delivery (last occasion)"],
+    ["late_processing_last", "Late processing (last occasion)"],
+    ["preorder_last", "Pre-order (last occasion)"],
+    ["prior_return", "Prior return or refund"],
+    ["cod_last", "Cash on delivery (last occasion)"],
+    ["high_discount_last", "High seller discount (last occasion)"],
+    ["live_last", "LIVE selling (last occasion)"],
+    ["region_group", "Region group"],
+  ];
+  const ALPHA_FACTORS = 0.05 / 8;
+
+  // ---- Reading files --------------------------------------------------------------------------
+  function parseCSV(text) {
+    if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+    const rows = []; let row = []; let field = ""; let q = false; let i = 0; const n = text.length;
+    while (i < n) {
+      const c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { field += '"'; i += 2; continue; } q = false; i++; continue; }
+        field += c; i++; continue;
+      }
+      if (c === '"') { q = true; i++; continue; }
+      if (c === ",") { row.push(field); field = ""; i++; continue; }
+      if (c === "\r") { i++; continue; }
+      if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; i++; continue; }
+      field += c; i++;
+    }
+    if (field !== "" || row.length) { row.push(field); rows.push(row); }
+    return rows;
+  }
+
+  // Minimal .xlsx reader (first worksheet). Uses the browser's own zip inflater; no libraries.
+  async function readXLSX(buf) {
+    const u8 = new Uint8Array(buf); const dv = new DataView(buf);
+    let eocd = -1;
+    for (let i = u8.length - 22; i >= Math.max(0, u8.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new Error("This Excel file could not be opened.");
+    const count = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
+    const files = {};
+    for (let k = 0; k < count; k++) {
+      const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+      const nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
+      const off = dv.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nlen));
+      files[name] = { method, csize, off }; p += 46 + nlen + elen + clen;
+    }
+    async function get(name) {
+      const f = files[name]; if (!f) return null;
+      const ln = dv.getUint16(f.off + 26, true), le = dv.getUint16(f.off + 28, true);
+      const data = u8.subarray(f.off + 30 + ln + le, f.off + 30 + ln + le + f.csize);
+      if (f.method === 0) return new TextDecoder().decode(data);
+      const ds = new DecompressionStream("deflate-raw");
+      const out = await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer();
+      return new TextDecoder().decode(out);
+    }
+    const xmlText = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+                             .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(+d)).replace(/&amp;/g, "&");
+    const shared = [];
+    const ss = await get("xl/sharedStrings.xml");
+    if (ss) for (const m of ss.matchAll(/<si>([\s\S]*?)<\/si>/g)) {
+      let t = ""; for (const tm of m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)) t += tm[1]; shared.push(xmlText(t));
+    }
+    const sheetName = Object.keys(files).filter((f) => /^xl\/worksheets\/sheet\d+\.xml$/.test(f)).sort()[0];
+    const sheet = await get(sheetName);
+    const colIndex = (ref) => { let c = 0; for (const ch of ref.replace(/\d+/g, "")) c = c * 26 + ch.charCodeAt(0) - 64; return c - 1; };
+    const rows = [];
+    for (const rm of sheet.matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)) {
+      const row = [];
+      for (const cm of rm[1].matchAll(/<c ([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+        const attrs = cm[1]; const ref = /r="([A-Z]+\d+)"/.exec(attrs); const type = /t="(\w+)"/.exec(attrs);
+        const body = cm[2] || ""; let v = "";
+        if (type && type[1] === "inlineStr") { const t = /<t[^>]*>([\s\S]*?)<\/t>/.exec(body); v = t ? xmlText(t[1]) : ""; }
+        else { const vm = /<v>([\s\S]*?)<\/v>/.exec(body); v = vm ? xmlText(vm[1]) : ""; if (type && type[1] === "s") v = shared[+v] ?? ""; }
+        row[ref ? colIndex(ref[1]) : row.length] = v;
+      }
+      for (let j = 0; j < row.length; j++) if (row[j] === undefined) row[j] = "";
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  // ---- Small helpers --------------------------------------------------------------------------
+  const clean = (s) => { if (s == null) return null; s = String(s).replace(/\t/g, " ").trim(); return s === "" ? null : s; };
+  function parseTime(s) {            // "MM/DD/YYYY hh:mm:ss AM" (TikTok export); Excel serial numbers also accepted
+    if (s == null) return null;
+    let m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AaPp][Mm])?$/.exec(s);
+    if (m) {
+      let h = +m[4]; const ap = m[7] && m[7].toUpperCase();
+      if (ap === "PM" && h < 12) h += 12; if (ap === "AM" && h === 12) h = 0;
+      return Date.UTC(+m[3], +m[1] - 1, +m[2], h, +m[5], +(m[6] || 0));
+    }
+    m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(s);
+    if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0));
+    if (/^\d+(\.\d+)?$/.test(s) && +s > 20000 && +s < 80000) return Math.round((+s - 25569) * DAY);
+    return null;
+  }
+  const money = (s) => { if (s == null) return null; const v = parseFloat(String(s).replace(/,/g, "").replace(/[^\d.\-]/g, "")); return isNaN(v) ? null : v; };
+  function quantile(arr, q) {        // linear interpolation, as pandas / NumPy default
+    const a = arr.filter((v) => v != null && !isNaN(v)).sort((x, y) => x - y);
+    if (!a.length) return NaN;
+    const pos = (a.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
+    return a[lo] + (a[hi] - a[lo]) * (pos - lo);
+  }
+  const median = (a) => quantile(a, 0.5);
+  function mulberry32(a) { return function () { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const monthStart = (t) => { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); };
+  const addMonths = (t, k) => { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + k, 1); };
+  const dayStart = (t) => Math.floor(t / DAY) * DAY;
+
+  // ---- Step 1: privacy cleaning and order table ----------------------------------------------
+  function buildOrders(rows) {
+    const header = rows[0].map((h) => String(h).replace(/^﻿/, "").trim());
+    const idx = {}; header.forEach((h, i) => { idx[h] = i; });
+    const missing = NEEDED.filter((c) => !(c in idx));
+    if (missing.length) throw new Error("This file is missing columns the analysis needs: " + missing.join(", ") +
+      ". Please export the Completed Orders report from the Seller Center without changing its columns.");
+    const taxCols = header.filter((h) => h.startsWith("Tax Info"));
+    const dropped = DIRECT_IDENTIFIERS.concat(INDIRECT_IDENTIFIERS, taxCols).filter((c) => c in idx);
+    const readCols = NEEDED;
+    // Keep only the needed fields; every other column (names, phones, addresses, tax info, ...) is discarded here.
+    const lines = [];
+    for (let r = 1; r < rows.length; r++) {
+      const raw = rows[r]; if (!raw || raw.length < 2) continue;
+      const o = {}; for (const c of readCols) o[c] = clean(raw[idx[c]]);
+      if (!o["Order ID"]) continue;
+      lines.push(o);
+    }
+    // Pseudonymize buyers: code in order of first purchase time; the username is not kept afterwards.
+    const firstSeen = new Map();
+    for (const l of lines) {
+      const u = l["Buyer Username"]; if (!u) continue;
+      const t = parseTime(l["Created Time"]); const prev = firstSeen.get(u);
+      if (prev === undefined || (t != null && (prev == null || t < prev))) firstSeen.set(u, t);
+    }
+    const ordered = [...firstSeen.entries()].sort((a, b) => (a[1] - b[1]) || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+    const code = new Map(); ordered.forEach(([u], i) => code.set(u, "B" + String(i + 1).padStart(5, "0")));
+    for (const l of lines) { l.buyer = l["Buyer Username"] ? code.get(l["Buyer Username"]) : null; delete l["Buyer Username"]; }
+    code.clear(); firstSeen.clear();
+
+    // Aggregate lines to orders (Section 3.6, order construction)
+    const byId = new Map();
+    for (const l of lines) {
+      const id = l["Order ID"]; let o = byId.get(id);
+      if (!o) { o = { id, lines: 0, refundAny: false, refund: 0, disc: 0, sub: 0, ret: false, ch: new Set() }; byId.set(id, o); }
+      o.lines++;
+      const first = (k, v) => { if (o[k] == null && v != null) o[k] = v; };
+      first("buyer", l.buyer); first("createdS", l["Created Time"]); first("shippedS", l["Shipped Time"]);
+      first("deliveredS", l["Delivered Time"]); first("type", l["Normal or Pre-order"]); first("pay", l["Payment Method"]);
+      first("region", l["Region"]); first("amountS", l["Order Amount"]); first("creator", l["Creator Handle"]);
+      const rf = money(l["Order Refund Amount"]); if (rf != null) { o.refund += rf; o.refundAny = true; }
+      o.disc += money(l["SKU Seller Discount"]) || 0; o.sub += money(l["SKU Subtotal Before Discount"]) || 0;
+      if (l["Cancelation/Return Type"]) o.ret = true;
+      if (l["Order Channel"]) o.ch.add(l["Order Channel"]);
+    }
+    const unknownRegions = new Set();
+    const orders = [];
+    for (const o of byId.values()) {
+      const amount = money(o.amountS);
+      const rg = o.region ? REGION_GROUP[o.region] : null;
+      if (o.region && !rg) unknownRegions.add(o.region);
+      orders.push({
+        id: o.id, buyer: o.buyer || null,
+        created: parseTime(o.createdS), shipped: parseTime(o.shippedS), delivered: parseTime(o.deliveredS),
+        preorder: o.type === "Pre-order", type: o.type, cod: o.pay === "Cash on delivery", region: rg || null,
+        amount, net: Math.max(0, (amount || 0) - (o.refundAny ? o.refund : 0)),
+        disc: o.disc, sub: o.sub, ret: o.ret, live: o.ch.has("LIVE"), liveOnly: o.ch.size === 1 && o.ch.has("LIVE"),
+        creator: o.creator != null,
+      });
+      o.creator = null;
+    }
+    const isPurchase = (o) => o.amount != null && o.amount > 0 && o.created != null;
+    const purchases = orders.filter((o) => isPurchase(o) && o.buyer);
+    purchases.sort((a, b) => (a.buyer < b.buyer ? -1 : a.buyer > b.buyer ? 1 : a.created - b.created));
+    // Purchase occasions: an order within T1 hours of the previous one joins the same occasion
+    let prev = null, trip = 0;
+    for (const o of purchases) {
+      if (!prev || prev.buyer !== o.buyer) trip = 1; else if (o.created - prev.created > T1_HOURS * HOUR) trip++;
+      o.trip = trip; prev = o;
+    }
+    const tripStart = new Map();
+    for (const o of purchases) { const k = o.buyer + "#" + o.trip; const s = tripStart.get(k); if (s == null || o.created < s) tripStart.set(k, o.created); }
+    for (const o of purchases) o.tripStart = tripStart.get(o.buyer + "#" + o.trip);
+
+    const created = orders.map((o) => o.created).filter((t) => t != null);
+    return {
+      orders, purchases,
+      stats: {
+        rows: rows.length - 1, columns: header.length, droppedColumns: dropped.length, keptColumns: readCols.length - 1,
+        lines: lines.length, orders: orders.length,
+        noUsername: orders.filter((o) => !o.buyer).length, zeroValue: orders.filter((o) => !(o.amount > 0)).length,
+        purchases: purchases.length, customers: new Set(purchases.map((o) => o.buyer)).size,
+        occasions: tripStart.size, first: Math.min(...created), last: Math.max(...created),
+        unknownRegions: [...unknownRegions],
+      },
+    };
+  }
+
+  // ---- Step 2: thresholds (Section 3.9) and windows (Section 3.7) ----------------------------
+  function thresholds(orders, cutoff) {
+    const o = orders.filter((x) => x.amount > 0 && x.created != null && x.created < cutoff);
+    const proc = {}, deliv = {};
+    for (const t of new Set(o.map((x) => x.type))) {
+      const v = o.filter((x) => x.type === t && x.shipped != null).map((x) => (x.shipped - x.created) / DAY);
+      proc[t] = quantile(v, 0.75);
+    }
+    for (const g of REGIONS) {
+      const v = o.filter((x) => x.region === g && x.shipped != null && x.delivered != null).map((x) => (x.delivered - x.shipped) / DAY);
+      deliv[g] = quantile(v, 0.75);
+    }
+    const rates = o.filter((x) => x.sub > 0).map((x) => x.disc / x.sub);
+    return { proc, deliv, discount: median(rates) };
+  }
+  function windows(lastCreated) {
+    const last = dayStart(lastCreated);
+    const test = monthStart(last - (N_DAYS - 1) * DAY);
+    const train = addMonths(test, -3);          // the cutoff three months (about 90 days) earlier
+    return { train, test, now: last + DAY };
+  }
+
+  // ---- Step 3: one record per customer at a cutoff (Table 3) ---------------------------------
+  function customerTable(purchases, cutoff, thr) {
+    const end = cutoff + N_DAYS * DAY;
+    const returners = new Set();
+    for (const o of purchases) if (o.tripStart >= cutoff && o.tripStart < end) returners.add(o.buyer);
+    const map = new Map();
+    for (const o of purchases) {
+      if (o.created >= cutoff) continue;
+      let c = map.get(o.buyer);
+      if (!c) { c = { id: o.buyer, orders: [] }; map.set(o.buyer, c); }
+      const pthr = thr.proc[o.type], dthr = o.region ? thr.deliv[o.region] : NaN;
+      const shippedKnown = o.shipped != null && o.shipped < cutoff;
+      const lateProc = shippedKnown ? (o.shipped - o.created) / DAY > pthr : (cutoff - o.created) / DAY > pthr;
+      const delivKnown = o.delivered != null && o.delivered < cutoff;
+      const lateDeliv = delivKnown ? (o.delivered - o.shipped) / DAY > dthr : (shippedKnown ? (cutoff - o.shipped) / DAY > dthr : false);
+      const retKnown = o.ret && o.delivered != null && o.delivered < cutoff;
+      c.orders.push({ o, lateProc: !!lateProc, lateDeliv: !!lateDeliv, retKnown });
+    }
+    const out = [];
+    for (const c of map.values()) {
+      const os = c.orders; // already sorted by created
+      const starts = new Map(); for (const x of os) { const s = starts.get(x.o.trip); if (s == null || x.o.created < s) starts.set(x.o.trip, x.o.created); }
+      let lastTrip = null, lastStart = -Infinity, firstStart = Infinity;
+      for (const [t, s] of starts) { if (s > lastStart) { lastStart = s; lastTrip = t; } if (s < firstStart) firstStart = s; }
+      const last = os.filter((x) => x.o.trip === lastTrip);
+      const monetary = os.reduce((a, x) => a + x.o.net, 0);
+      const ld = last.reduce((a, x) => a + x.o.disc, 0), ls = last.reduce((a, x) => a + x.o.sub, 0);
+      const rate = ls > 0 ? ld / ls : 0;
+      const lastOrder = os[os.length - 1].o;
+      let region = null; for (const x of last) if (x.o.region) region = x.o.region;
+      out.push({
+        id: c.id,
+        recency: Math.floor((cutoff - lastStart) / DAY),
+        frequency: starts.size, monetary, n_orders: os.length,
+        avg_order_value: monetary / os.length,
+        tenure: Math.floor((cutoff - firstStart) / DAY),
+        share_late_delivery: os.filter((x) => x.lateDeliv).length / os.length,
+        share_live: os.filter((x) => x.o.live).length / os.length,
+        prior_return: os.some((x) => x.retKnown) ? 1 : 0,
+        creator_order: os.some((x) => x.o.creator) ? 1 : 0,
+        late_delivery_last: last.some((x) => x.lateDeliv) ? 1 : 0,
+        late_processing_last: last.some((x) => x.lateProc) ? 1 : 0,
+        preorder_last: last.some((x) => x.o.preorder) ? 1 : 0,
+        cod_last: last.some((x) => x.o.cod) ? 1 : 0,
+        high_discount_last: rate > thr.discount + 1e-9 ? 1 : 0,
+        live_last: last.some((x) => x.o.live) ? 1 : 0,
+        region_group: region,
+        lastOrderId: lastOrder.id, lastOrderAt: lastOrder.created,
+        y: returners.has(c.id) ? 1 : 0,
+      });
+    }
+    out.sort((a, b) => (a.id < b.id ? -1 : 1));
+    return out;
+  }
+
+  // ---- Step 4: segments (Section 3.10.2) -----------------------------------------------------
+  function standardizer(cols) {
+    const n = cols[0].length;
+    const mu = cols.map((c) => c.reduce((a, v) => a + v, 0) / n);
+    const sd = cols.map((c, j) => Math.sqrt(c.reduce((a, v) => a + (v - mu[j]) ** 2, 0) / n) || 1);
+    return { mu, sd, apply: (v) => v.map((x, j) => (x - mu[j]) / sd[j]) };
+  }
+  const rfm = (c) => [c.recency, Math.log1p(c.frequency), Math.log1p(c.monetary)];
+  function kmeans(X, k, nInit, rand) {
+    const n = X.length, d = X[0].length;
+    const dist = (a, b) => { let s = 0; for (let j = 0; j < d; j++) s += (a[j] - b[j]) ** 2; return s; };
+    let best = null;
+    for (let run = 0; run < nInit; run++) {
+      const C = [X[Math.floor(rand() * n)].slice()];
+      const D = X.map((x) => dist(x, C[0]));
+      while (C.length < k) {                       // k-means++ (greedy, 2 + log k trials)
+        const trials = 2 + Math.floor(Math.log(k)); let bestCand = null, bestPot = Infinity;
+        const total = D.reduce((a, v) => a + v, 0);
+        for (let t = 0; t < trials; t++) {
+          let r = rand() * total, i = 0; while (i < n - 1 && (r -= D[i]) > 0) i++;
+          let pot = 0; for (let m = 0; m < n; m++) pot += Math.min(D[m], dist(X[m], X[i]));
+          if (pot < bestPot) { bestPot = pot; bestCand = i; }
+        }
+        C.push(X[bestCand].slice());
+        for (let m = 0; m < n; m++) D[m] = Math.min(D[m], dist(X[m], X[bestCand]));
+      }
+      const lab = new Int32Array(n);
+      for (let it = 0; it < 300; it++) {
+        let moved = 0;
+        for (let m = 0; m < n; m++) { let bi = 0, bd = Infinity; for (let c = 0; c < k; c++) { const v = dist(X[m], C[c]); if (v < bd) { bd = v; bi = c; } } if (lab[m] !== bi || it === 0) { moved++; lab[m] = bi; } }
+        const S = Array.from({ length: k }, () => new Array(d).fill(0)), cnt = new Array(k).fill(0);
+        for (let m = 0; m < n; m++) { cnt[lab[m]]++; for (let j = 0; j < d; j++) S[lab[m]][j] += X[m][j]; }
+        let shift = 0;
+        for (let c = 0; c < k; c++) if (cnt[c]) { const nc = S[c].map((v) => v / cnt[c]); shift += dist(nc, C[c]); C[c] = nc; }
+        if (!moved || shift < 1e-10) break;
+      }
+      let inertia = 0; for (let m = 0; m < n; m++) inertia += dist(X[m], C[lab[m]]);
+      if (!best || inertia < best.inertia) best = { C, lab: Array.from(lab), inertia };
+    }
+    return best;
+  }
+  function fitSegments(cust) {
+    const sc = standardizer([0, 1, 2].map((j) => cust.map((c) => rfm(c)[j])));
+    const X = cust.map((c) => sc.apply(rfm(c)));
+    const km = kmeans(X, K, 20, mulberry32(SEED));
+    // Name clusters as in Section 5.3: highest mean frequency = repeat buyers; the others by median recency
+    const stats = km.C.map((_, c) => {
+      const mem = cust.filter((_, i) => km.lab[i] === c);
+      return { c, f: mem.reduce((a, x) => a + x.frequency, 0) / mem.length, r: median(mem.map((x) => x.recency)) };
+    });
+    const rep = stats.slice().sort((a, b) => b.f - a.f)[0].c;
+    const rest = stats.filter((s) => s.c !== rep).sort((a, b) => a.r - b.r);
+    const names = {}; names[rep] = "Repeat buyers"; names[rest[0].c] = "Recent one-time buyers"; names[rest[1].c] = "Lapsed one-time buyers";
+    const assign = (c) => { const x = sc.apply(rfm(c)); let bi = 0, bd = Infinity; km.C.forEach((cc, i) => { const v = x.reduce((a, xv, j) => a + (xv - cc[j]) ** 2, 0); if (v < bd) { bd = v; bi = i; } }); return names[bi]; };
+    return { assign };
+  }
+  const SEGMENTS = ["Repeat buyers", "Recent one-time buyers", "Lapsed one-time buyers"];
+
+  // ---- Step 5: chi-square tests of the eight factors (Section 3.10.3) ------------------------
+  function erfc(x) { // Numerical Recipes erfc, relative error < 1.2e-7
+    const z = Math.abs(x), t = 1 / (1 + 0.5 * z);
+    const r = t * Math.exp(-z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 +
+      t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277)))))))));
+    return x >= 0 ? r : 2 - r;
+  }
+  const chiP = (x, df) => (df === 1 ? erfc(Math.sqrt(x / 2)) : df === 3 ? erfc(Math.sqrt(x / 2)) + Math.sqrt(2 * x / Math.PI) * Math.exp(-x / 2) : NaN);
+  function factorTests(cust) {
+    return FACTORS.map(([key, label]) => {
+      const cats = key === "region_group" ? REGIONS : [0, 1];
+      const rows = cats.map((v) => { const m = cust.filter((c) => c[key] === v); return { v, n: m.length, ret: m.filter((c) => c.y).length }; })
+        .filter((r) => r.n > 0);
+      const n = rows.reduce((a, r) => a + r.n, 0), R = rows.reduce((a, r) => a + r.ret, 0);
+      let chi = 0, minE = Infinity;
+      for (const r of rows) for (const [obs, col] of [[r.ret, R], [r.n - r.ret, n - R]]) { const e = r.n * col / n; minE = Math.min(minE, e); chi += (obs - e) ** 2 / e; }
+      const df = rows.length - 1, p = chiP(chi, df), V = Math.sqrt(chi / n);
+      return { key, label, rows, chi, df, p, V, minE, reject: p < ALPHA_FACTORS, meaningful: p < ALPHA_FACTORS && V >= 0.1 };
+    });
+  }
+
+  // ---- Step 6: models (Sections 3.10.4 to 3.11) ----------------------------------------------
+  function design(cust, sc) {
+    const raw = cust.map((c) => [c.recency, Math.log1p(c.frequency), Math.log1p(c.monetary), c.avg_order_value, c.tenure, c.share_late_delivery, c.share_live]);
+    if (!sc) sc = standardizer([0, 1, 2, 3, 4, 5, 6].map((j) => raw.map((r) => r[j])));
+    const X = cust.map((c, i) => {
+      const z = sc.apply(raw[i]);
+      // ordering as in the study: log-transformed (frequency, monetary), then the other numeric, binary, region
+      const v = [z[1], z[2], z[0], z[3], z[4], z[5], z[6]];
+      for (const b of BINARY) v.push(c[b]);
+      for (const g of REGIONS.slice(1)) v.push(c.region_group === g ? 1 : 0);
+      return v;
+    });
+    return { X, sc };
+  }
+  function solve(A, b) { // Gaussian elimination with partial pivoting
+    const n = b.length; const M = A.map((r, i) => r.concat([b[i]]));
+    for (let c = 0; c < n; c++) {
+      let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+      [M[c], M[p]] = [M[p], M[c]];
+      for (let r = c + 1; r < n; r++) { const f = M[r][c] / M[c][c]; for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k]; }
+    }
+    const x = new Array(n).fill(0);
+    for (let r = n - 1; r >= 0; r--) { let s = M[r][n]; for (let k = r + 1; k < n; k++) s -= M[r][k] * x[k]; x[r] = s / M[r][r]; }
+    return x;
+  }
+  function fitLogistic(X, y, C) { // L2-penalized, balanced class weights, intercept not penalized (as scikit-learn)
+    const n = X.length, d = X[0].length + 1;
+    const pos = y.reduce((a, v) => a + v, 0);
+    const w1 = n / (2 * pos), w0 = n / (2 * (n - pos));
+    let w = new Array(d).fill(0);
+    for (let it = 0; it < 50; it++) {
+      const g = w.map((v, j) => (j === 0 ? 0 : v));
+      const H = Array.from({ length: d }, (_, i) => Array.from({ length: d }, (_, j) => (i === j && i > 0 ? 1 : 0)));
+      for (let m = 0; m < n; m++) {
+        const x = [1].concat(X[m]); let z = 0; for (let j = 0; j < d; j++) z += w[j] * x[j];
+        const p = 1 / (1 + Math.exp(-z)), s = (y[m] ? w1 : w0) * C;
+        const r = s * (p - y[m]), h = s * p * (1 - p);
+        for (let i = 0; i < d; i++) { g[i] += r * x[i]; const hx = h * x[i]; for (let j = i; j < d; j++) H[i][j] += hx * x[j]; }
+      }
+      for (let i = 0; i < d; i++) for (let j = 0; j < i; j++) H[i][j] = H[j][i];
+      const step = solve(H, g);
+      w = w.map((v, j) => v - step[j]);
+      if (Math.max(...step.map(Math.abs)) < 1e-9) break;
+    }
+    return { w, predict: (x) => 1 / (1 + Math.exp(-(w[0] + x.reduce((a, v, j) => a + v * w[j + 1], 0)))) };
+  }
+  function averagePrecision(y, s) { // as scikit-learn average_precision_score
+    const idx = s.map((v, i) => i).sort((a, b) => s[b] - s[a]);
+    const P = y.reduce((a, v) => a + v, 0); let tp = 0, fp = 0, ap = 0, prevR = 0;
+    for (let k = 0; k < idx.length; k++) {
+      y[idx[k]] ? tp++ : fp++;
+      if (k === idx.length - 1 || s[idx[k + 1]] !== s[idx[k]]) { const r = tp / P; ap += (r - prevR) * (tp / (tp + fp)); prevR = r; }
+    }
+    return ap;
+  }
+  function rocAuc(y, s) {
+    const idx = s.map((v, i) => i).sort((a, b) => s[a] - s[b]);
+    const rank = new Array(s.length);
+    for (let i = 0; i < idx.length;) { let j = i; while (j + 1 < idx.length && s[idx[j + 1]] === s[idx[i]]) j++; for (let k = i; k <= j; k++) rank[idx[k]] = (i + j) / 2 + 1; i = j + 1; }
+    const P = y.reduce((a, v) => a + v, 0), N = y.length - P;
+    const sr = y.reduce((a, v, i) => a + (v ? rank[i] : 0), 0);
+    return (sr - P * (P + 1) / 2) / (P * N);
+  }
+  function f1(y, pred) { let tp = 0, fp = 0, fn = 0; y.forEach((v, i) => { if (pred[i] && v) tp++; else if (pred[i]) fp++; else if (v) fn++; });
+    const p = tp / (tp + fp) || 0, r = tp / (tp + fn) || 0; return { f1: p + r ? 2 * p * r / (p + r) : 0, precision: p, recall: r, flagged: tp + fp }; }
+  function topDecile(y, s) {
+    const n = Math.round(0.1 * y.length); const idx = s.map((v, i) => i).sort((a, b) => s[b] - s[a]).slice(0, n);
+    const rate = idx.reduce((a, i) => a + y[i], 0) / n, base = y.reduce((a, v) => a + v, 0) / y.length;
+    return { n, rate, lift: rate / base, share: idx.reduce((a, i) => a + y[i], 0) / y.reduce((a, v) => a + v, 0) };
+  }
+  function bestBaseline(cust) { // T6 grid (Section 3.10.4)
+    const y = cust.map((c) => c.y); let best = null;
+    for (const t of [1, 2, 3]) for (const d of [14, 30, 60, 90, 120]) {
+      const r = f1(y, cust.map((c) => (c.frequency >= t && c.recency <= d ? 1 : 0)));
+      if (!best || r.f1 > best.f1 + 1e-12) best = { minTrips: t, maxDays: d, f1: r.f1 };
+    }
+    return best;
+  }
+
+  // ---- Extension analyses carried into the dashboard (Section 4.10) ---------------------------
+  // Recency-frequency ranking used in the study: more shopping trips first, then the more recent.
+  const rankScore = (c) => c.frequency + (1 - c.recency / 1000);
+
+  // Out-of-fold scores: stratified five folds (seed 42); each customer is scored by a model that did not see them.
+  function oofScores(cust, k = 5) {
+    const rand = mulberry32(SEED), fold = new Int32Array(cust.length);
+    for (const cls of [0, 1]) {
+      const ix = cust.map((c, i) => (c.y === cls ? i : -1)).filter((i) => i >= 0);
+      for (let i = ix.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [ix[i], ix[j]] = [ix[j], ix[i]]; }
+      ix.forEach((i, p) => (fold[i] = p % k));
+    }
+    const out = new Array(cust.length);
+    for (let f = 0; f < k; f++) {
+      const tr = cust.filter((_, i) => fold[i] !== f), te = cust.map((_, i) => (fold[i] === f ? i : -1)).filter((i) => i >= 0);
+      const d = design(tr), m = fitLogistic(d.X, tr.map((c) => c.y), LR_C), dx = design(te.map((i) => cust[i]), d.sc);
+      te.forEach((i, p) => (out[i] = m.predict(dx.X[p])));
+    }
+    return out;
+  }
+  // Platt scaling: logistic regression of the outcome on the logit of the raw score (unpenalized, unweighted).
+  const logit = (p) => { p = Math.min(1 - 1e-9, Math.max(1e-9, p)); return Math.log(p / (1 - p)); };
+  function plattFit(s, y) {
+    let a = 0, b = 1;
+    for (let it = 0; it < 100; it++) {
+      let g0 = 0, g1 = 0, h00 = 1e-9, h01 = 0, h11 = 1e-9;
+      for (let i = 0; i < s.length; i++) {
+        const z = logit(s[i]), p = 1 / (1 + Math.exp(-(a + b * z))), r = p - y[i], h = p * (1 - p);
+        g0 += r; g1 += r * z; h00 += h; h01 += h * z; h11 += h * z * z;
+      }
+      const det = h00 * h11 - h01 * h01, da = (h11 * g0 - h01 * g1) / det, db = (h00 * g1 - h01 * g0) / det;
+      a -= da; b -= db; if (Math.abs(da) + Math.abs(db) < 1e-10) break;
+    }
+    return { a, b, apply: (p) => 1 / (1 + Math.exp(-(a + b * logit(p)))) };
+  }
+  function calibrationCheck(y, p) {      // mean predicted against observed, overall and in the top 10 percent
+    const n = y.length, top = p.map((v, i) => i).sort((a, b) => p[b] - p[a]).slice(0, Math.round(0.1 * n));
+    const mean = (ix, a) => ix.reduce((s, i) => s + a[i], 0) / ix.length, all = y.map((_, i) => i);
+    return { predicted: mean(all, p), observed: mean(all, y), topPredicted: mean(top, p), topObserved: mean(top, y) };
+  }
+
+  // One rolling window: fit at the training cutoff, check on the customers at the test cutoff three months later.
+  function scoreWindow(orders, purchases, trainCut, testCut) {
+    const thr = thresholds(orders, trainCut);
+    const tr = customerTable(purchases, trainCut, thr), te = customerTable(purchases, testCut, thr);
+    const dTr = design(tr), lr = fitLogistic(dTr.X, tr.map((c) => c.y), LR_C);
+    const y = te.map((c) => c.y), s = design(te, dTr.sc).X.map(lr.predict), rk = te.map(rankScore);
+    const base = bestBaseline(tr), bp = te.map((c) => (c.frequency >= base.minTrips && c.recency <= base.maxDays ? 1 : 0));
+    return windowRow(trainCut, testCut, y, s, rk, bp);
+  }
+  function windowRow(trainCut, testCut, y, s, rk, bp) {
+    const ret = y.reduce((a, v) => a + v, 0);
+    return { trainCut, testCut, customers: y.length, returners: ret, baseRate: ret / y.length,
+      lr: averagePrecision(y, s), ranking: averagePrecision(y, rk), rule: averagePrecision(y, bp), lift: topDecile(y, s).lift, _y: y, _s: s, _rk: rk };
+  }
+  // Average precision under bootstrap weights; the sort is done once per score.
+  function apPrep(y, s) {
+    const idx = Array.from(s.keys()).sort((a, b) => s[b] - s[a]), brk = new Uint8Array(idx.length);
+    for (let k = 0; k < idx.length; k++) brk[k] = k === idx.length - 1 || s[idx[k + 1]] !== s[idx[k]] ? 1 : 0;
+    return { idx, brk, y };
+  }
+  function apWeighted(pr, w) {
+    let P = 0; for (let i = 0; i < pr.y.length; i++) P += w[i] * pr.y[i];
+    let tp = 0, fp = 0, ap = 0, prevR = 0;
+    for (let k = 0; k < pr.idx.length; k++) {
+      const i = pr.idx[k]; if (w[i]) { if (pr.y[i]) tp += w[i]; else fp += w[i]; }
+      if (pr.brk[k] && tp + fp > 0) { const r = tp / P; ap += (r - prevR) * tp / (tp + fp); prevR = r; }
+    }
+    return ap;
+  }
+  // Model against the ranking over all windows: mean PR-AUC gain with a paired bootstrap interval (1,000 resamples).
+  function compareWithRanking(ws, B = 1000) {
+    const prep = ws.map((w) => ({ m: apPrep(w._y, w._s), r: apPrep(w._y, w._rk), n: w._y.length }));
+    const rand = mulberry32(SEED), diffs = [];
+    for (let b = 0; b < B; b++) {
+      let sum = 0;
+      for (const p of prep) { const w = new Uint16Array(p.n); for (let i = 0; i < p.n; i++) w[Math.floor(rand() * p.n)]++; sum += apWeighted(p.m, w) - apWeighted(p.r, w); }
+      diffs.push(sum / prep.length);
+    }
+    return { mean: ws.reduce((a, w) => a + w.lr - w.ranking, 0) / ws.length, lo: quantile(diffs, 0.025), hi: quantile(diffs, 0.975),
+      ahead: ws.filter((w) => w.lr > w.ranking).length, windows: ws.length };
+  }
+
+  // What changed between the two windows (monitoring plan, Section 5.2): shares of customers at each cutoff.
+  function drift(train, test) {
+    const share = (cust, f) => cust.filter(f).length / cust.length;
+    const rows = [["Bought again within 90 days", (c) => c.y === 1]]
+      .concat(SEGMENTS.map((s) => [s, (c) => c.segment === s]))
+      .concat([["Bought only once", (c) => c.frequency === 1], ["Pre-order on the last trip", (c) => c.preorder_last === 1],
+        ["LIVE selling on the last trip", (c) => c.live_last === 1], ["Cash on delivery on the last trip", (c) => c.cod_last === 1],
+        ["Late delivery on the last trip", (c) => c.late_delivery_last === 1], ["Late processing on the last trip", (c) => c.late_processing_last === 1],
+        ["High seller discount on the last trip", (c) => c.high_discount_last === 1], ["Earlier return or refund", (c) => c.prior_return === 1]]);
+    return rows.map(([label, f]) => { const a = share(train, f), b = share(test, f); return { label, earlier: a, later: b, change: b - a, large: Math.abs(b - a) >= 0.10 }; });
+  }
+
+  // Lookup used to check an earlier list against a newer export: order ID -> buyer -> start times of the buyer's trips.
+  function tripLookup(purchases) {
+    const buyers = new Map(), order = {};
+    for (const o of purchases) { let b = buyers.get(o.buyer); if (!b) buyers.set(o.buyer, (b = { i: buyers.size, s: new Set() })); b.s.add(o.tripStart); order[o.id] = b.i; }
+    const trips = new Array(buyers.size); for (const b of buyers.values()) trips[b.i] = [...b.s].sort((x, y) => x - y);
+    return { order, trips };
+  }
+  // Compares the Contact and Hold-out groups of a downloaded list: who started a new shopping trip within 90 days of the list date.
+  function checkList(lookup, rows, last, fileDate) {
+    const h = rows[0].map((x) => String(x).replace(/^﻿/, "").trim());
+    const ai = h.indexOf("Action"), oi = h.indexOf("Latest order ID"), di = h.indexOf("List date");
+    if (ai < 0 || oi < 0) throw new Error("This file is not a list downloaded from this dashboard (the Action and Latest order ID columns are missing).");
+    let date = fileDate == null ? null : fileDate;
+    if (di >= 0) for (const r of rows.slice(1)) { const m = r && /^(\d{4})-(\d{2})-(\d{2})/.exec(String(r[di]).trim()); if (m) { date = Date.UTC(+m[1], +m[2] - 1, +m[3]); break; } }
+    if (date == null) throw new Error("The list date could not be found. Keep the file name the dashboard gave the list (it ends with the date).");
+    const end = date + N_DAYS * DAY, days = Math.min(N_DAYS, Math.round((dayStart(last) + DAY - date) / DAY));
+    if (days <= 0) throw new Error("This order export ends before the list was made, so it cannot show what happened afterwards. Upload a newer export.");
+    const g = { "Contact": { n: 0, ret: 0 }, "Hold out": { n: 0, ret: 0 } }; let missing = 0;
+    for (const r of rows.slice(1)) {
+      if (!r || r.length <= Math.max(ai, oi)) continue;
+      const act = String(r[ai]).trim(); if (!g[act]) continue;
+      const id = String(r[oi]).trim().replace(/^=/, "").replace(/^"|"$/g, "");
+      const b = lookup.order[id]; if (b === undefined) { missing++; continue; }
+      g[act].n++; if (lookup.trips[b].some((t) => t >= date && t < end)) g[act].ret++;
+    }
+    const c = g["Contact"], o = g["Hold out"];
+    if (!c.n || !o.n) throw new Error("None of the customers on this list could be found in the order export. Use an export that includes the list's latest orders.");
+    const p1 = c.ret / c.n, p0 = o.ret / o.n, se = Math.sqrt(p1 * (1 - p1) / c.n + p0 * (1 - p0) / o.n);
+    return { date, days, contact: c, hold: o, missing, diff: p1 - p0, lo: p1 - p0 - 1.96 * se, hi: p1 - p0 + 1.96 * se };
+  }
+
+  // ---- The full analysis ----------------------------------------------------------------------
+  function analyze(rows, progress = () => {}) {
+    progress("Removing personal data and building the order table");
+    const { orders, purchases, stats } = buildOrders(rows);
+    const win = windows(stats.last);
+    if (win.train <= stats.first + 30 * DAY) throw new Error("The file covers too short a period. The analysis needs about a year of orders (at least six months before the training cutoff).");
+
+    progress("Building customer records at each cutoff");
+    const thrTrain = thresholds(orders, win.train);
+    const train = customerTable(purchases, win.train, thrTrain);
+    const test = customerTable(purchases, win.test, thrTrain);
+
+    progress("Finding customer segments");
+    const segTrain = fitSegments(train);
+    train.forEach((c) => (c.segment = segTrain.assign(c))); test.forEach((c) => (c.segment = segTrain.assign(c)));
+    const segRate = (cust) => SEGMENTS.map((s) => { const m = cust.filter((c) => c.segment === s); return { segment: s, n: m.length, share: m.length / cust.length, ret: m.filter((c) => c.y).length, rate: m.filter((c) => c.y).length / m.length,
+      medRecency: median(m.map((c) => c.recency)), meanFreq: m.reduce((a, c) => a + c.frequency, 0) / m.length, medMonetary: median(m.map((c) => c.monetary)) }; });
+
+    progress("Testing the eight factors");
+    const factorsTrain = factorTests(train), factorsTest = factorTests(test);
+
+    progress("Checking the model on the later window");
+    const dTr = design(train); const lr = fitLogistic(dTr.X, train.map((c) => c.y), LR_C);
+    const dTe = design(test, dTr.sc);
+    const yTe = test.map((c) => c.y), sTe = dTe.X.map(lr.predict);
+    const base = bestBaseline(train);
+    const basePred = test.map((c) => (c.frequency >= base.minTrips && c.recency <= base.maxDays ? 1 : 0));
+    const rkTe = test.map(rankScore);
+    // Calibration: Platt scaling fitted on out-of-fold training scores, checked on the later window (Section 4.10)
+    progress("Checking how accurate the chances are");
+    const calTrain = plattFit(oofScores(train), train.map((c) => c.y));
+    const calTe = sTe.map(calTrain.apply);
+    const check = {
+      baseRate: yTe.reduce((a, v) => a + v, 0) / yTe.length,
+      lr: { prauc: averagePrecision(yTe, sTe), roc: rocAuc(yTe, sTe), top: topDecile(yTe, sTe) },
+      baseline: { rule: base, prauc: averagePrecision(yTe, basePred), ...f1(yTe, basePred) },
+      rf: { prauc: averagePrecision(yTe, rkTe) },
+      calibration: { raw: calibrationCheck(yTe, sTe), platt: calibrationCheck(yTe, calTe) },
+      bySegment: SEGMENTS.map((s) => { const ix = test.map((c, i) => (c.segment === s ? i : -1)).filter((i) => i >= 0);
+        const top = new Set(sTe.map((v, i) => i).sort((a, b) => sTe[b] - sTe[a]).slice(0, Math.round(0.1 * test.length)));
+        const ret = ix.filter((i) => yTe[i]); return { segment: s, returners: ret.length, found: ret.filter((i) => top.has(i)).length }; }),
+    };
+
+    // Rolling check (Section 4.10): the same fit-and-check on each earlier month that the file allows, up to four windows
+    progress("Repeating the check on earlier months");
+    const rolling = [];
+    for (let k = -3; k <= -1; k++) {
+      const testCut = addMonths(win.test, k), trainCut = addMonths(testCut, -3);
+      if (trainCut > stats.first + 30 * DAY) rolling.push(scoreWindow(orders, purchases, trainCut, testCut));
+    }
+    rolling.push(windowRow(win.train, win.test, yTe, sTe, rkTe, basePred));
+    const versusRanking = compareWithRanking(rolling);
+    rolling.forEach((w) => { delete w._y; delete w._s; delete w._rk; });
+    check.rolling = rolling; check.versusRanking = versusRanking;
+
+    progress("Scoring today's customers");
+    // Deployment (Section 5.11.2): refit on the latest window whose outcome is complete, then score at the export date
+    const thrNow = thresholds(orders, win.test);
+    const fit = customerTable(purchases, win.test, thrNow);
+    // Segments keep the study's definition (fitted at the training cutoff), so every view uses the same groups
+    const dFit = design(fit); const lrNow = fitLogistic(dFit.X, fit.map((c) => c.y), LR_C);
+    const now = customerTable(purchases, win.now, thrNow);
+    const dNow = design(now, dFit.sc);
+    // Chance of buying again: Platt calibrator refit on out-of-fold scores of the latest complete window (Section 5.2)
+    const calNow = plattFit(oofScores(fit), fit.map((c) => c.y));
+    now.forEach((c, i) => { c.score = lrNow.predict(dNow.X[i]); c.chance = calNow.apply(c.score); c.segment = segTrain.assign(c); });
+    const order = now.map((c, i) => i).sort((a, b) => now[b].score - now[a].score);
+    order.forEach((i, r) => (now[i].rank = r + 1));
+
+    // Monthly orders (descriptive)
+    const monthly = new Map();
+    for (const o of orders) if (o.amount > 0 && o.created != null) { const m = monthStart(o.created); const v = monthly.get(m) || { orders: 0, net: 0 }; v.orders++; v.net += o.net; monthly.set(m, v); }
+
+    return {
+      stats, windows: win, thresholds: thrTrain,
+      profile: describe(train),
+      monthly: [...monthly.entries()].sort((a, b) => a[0] - b[0]).map(([m, v]) => ({ month: m, ...v })),
+      segments: { train: segRate(train), test: segRate(test),
+        now: SEGMENTS.map((s) => { const m = now.filter((c) => c.segment === s); return { segment: s, n: m.length, share: m.length / now.length,
+          medRecency: median(m.map((c) => c.recency)), medMonetary: median(m.map((c) => c.monetary)) }; }) },
+      factors: { train: factorsTrain, test: factorsTest },
+      check, now, repeat: repeatValue(purchases, stats.last),
+      drift: drift(train, test), lookup: tripLookup(purchases),
+      counts: { train: train.length, trainRet: train.filter((c) => c.y).length, test: test.length, testRet: yTe.reduce((a, v) => a + v, 0), fit: fit.length },
+    };
+  }
+  // ---- Repeat value and timing (exploratory; descriptive, no hypothesis test) -----------------
+  // Cohort = customers whose first purchase occasion began at least 180 days before the last order in the file,
+  // so each of them has a full 180 days in which a second occasion could be observed.
+  const TIMING_DAYS = [7, 14, 30, 60, 90, 180];
+  function repeatValue(purchases, last) {
+    const by = new Map();
+    for (const o of purchases) { let b = by.get(o.buyer); if (!b) by.set(o.buyer, (b = { starts: new Set(), net: 0 })); b.starts.add(o.tripStart); b.net += o.net; }
+    let total = 0, repNet = 0, repN = 0; const days = []; let cohort = 0;
+    for (const b of by.values()) {
+      const s = [...b.starts].sort((x, y) => x - y);
+      total += b.net; if (s.length > 1) { repNet += b.net; repN++; }
+      if (s[0] <= last - 180 * DAY) { cohort++; if (s.length > 1) days.push(Math.floor((s[1] - s[0]) / DAY)); }
+    }
+    days.sort((x, y) => x - y);
+    const upTo = (d) => days.filter((v) => v <= d).length;
+    return {
+      customers: by.size, repeatCustomers: repN, repeatShare: repN / by.size, revenueShare: repNet / total,
+      cohort, ever: days.length / cohort, medianDays: median(days), within30OfRepeaters: upTo(30) / days.length,
+      curve: TIMING_DAYS.map((d) => ({ day: d, n: upTo(d), rate: upTo(d) / cohort })),
+    };
+  }
+  function describe(cust) {
+    const n = cust.length, pct = (f) => cust.filter(f).length / n;
+    const regions = REGIONS.map((g) => ({ region: g, share: pct((c) => c.region_group === g) }));
+    return {
+      customers: n, oneTime: pct((c) => c.frequency === 1),
+      medMonetary: median(cust.map((c) => c.monetary)), medRecency: median(cust.map((c) => c.recency)),
+      preorder: pct((c) => c.preorder_last), live: pct((c) => c.live_last), cod: pct((c) => c.cod_last), regions,
+      returnRate: pct((c) => c.y),
+    };
+  }
+
+  const api = { parseCSV, readXLSX, analyze, buildOrders, customerTable, thresholds, windows, averagePrecision, rocAuc, checkList, SEGMENTS, REGIONS, constants: { T1_HOURS, N_DAYS, LR_C, K, SEED } };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.BalikEngine = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+</script>
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const fmt = (v, d = 0) => Number(v).toLocaleString("en-PH", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const pct = (v, d = 1) => (100 * v).toFixed(d) + "%";
+  const pts = (v) => (v >= 0 ? "+" : "−") + Math.abs(100 * v).toFixed(1);   // signed percentage points
+  const date = (t) => new Date(t).toLocaleDateString("en-PH", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
+  const mon = (t) => new Date(t).toLocaleDateString("en-PH", { timeZone: "UTC", month: "short" });
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const SEGCOL = { "Repeat buyers": "--series-1", "Recent one-time buyers": "--series-2", "Lapsed one-time buyers": "--series-3" };
+
+  // ---- file handling ----
+  const drop = $("drop"), input = $("file");
+  $("pick").onclick = () => input.click();
+  input.onchange = () => input.files[0] && run(input.files[0]);
+  ["dragenter", "dragover"].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", (ev) => ev.dataTransfer.files[0] && run(ev.dataTransfer.files[0]));
+
+  const workerSrc = $("engine").textContent + `
+    self.onmessage = async (e) => {
+      try {
+        const { buf, name } = e.data; const E = self.BalikEngine;
+        self.postMessage({ progress: "Reading the file" });
+        const rows = /\\.xlsx$/i.test(name) ? await E.readXLSX(buf) : E.parseCSV(new TextDecoder("utf-8").decode(buf));
+        const res = E.analyze(rows, (m) => self.postMessage({ progress: m }));
+        self.postMessage({ result: res });
+      } catch (err) { self.postMessage({ error: err.message || String(err) }); }
+    };`;
+
+  async function run(file) {
+    $("err").classList.add("hidden"); $("out").classList.add("hidden");
+    if (!/\.(csv|xlsx)$/i.test(file.name)) return fail("Please choose a .csv or .xlsx file.");
+    status("Opening " + file.name + "…");
+    const buf = await file.arrayBuffer();
+    let worker;
+    try { worker = new Worker(URL.createObjectURL(new Blob([workerSrc], { type: "text/javascript" }))); }
+    catch (e) { worker = null; }
+    if (!worker) {             // fallback: run on the page itself
+      try {
+        const E = window.BalikEngine;
+        const rows = /\.xlsx$/i.test(file.name) ? await E.readXLSX(buf) : E.parseCSV(new TextDecoder().decode(buf));
+        return show(E.analyze(rows, status), file.name);
+      } catch (err) { return fail(err.message); }
+    }
+    worker.onmessage = (e) => {
+      if (e.data.progress) status(e.data.progress + "…");
+      if (e.data.error) { fail(e.data.error); worker.terminate(); }
+      if (e.data.result) { show(e.data.result, file.name); worker.terminate(); }
+    };
+    worker.postMessage({ buf, name: file.name }, [buf]);
+  }
+  function status(t) { $("status").textContent = t; }
+  function fail(t) { status(""); $("err").textContent = t; $("err").classList.remove("hidden"); }
+
+  // ---- tooltip ----
+  const tip = $("tip");
+  function hover(el, html) {
+    el.addEventListener("mousemove", (e) => { tip.innerHTML = html; tip.style.opacity = 1;
+      tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
+    el.addEventListener("mouseleave", () => (tip.style.opacity = 0));
+  }
+  const NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; }
+  function svgBox(w, h) { const s = el("svg", { viewBox: `0 0 ${w} ${h}`, width: "100%", role: "img" }); return s; }
+  function niceMax(v) { const p = Math.pow(10, Math.floor(Math.log10(v))); const m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; }
+  // Bar with a 4px rounded data-end, square at the baseline
+  function bar(svg, x, y, w, h, fill, horizontal) {
+    const r = Math.min(4, (horizontal ? h : w) / 2, horizontal ? w : h);
+    const d = horizontal
+      ? `M${x},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h - r} Q${x + w},${y + h} ${x + w - r},${y + h} H${x} Z`
+      : `M${x},${y + h} V${y + r} Q${x},${y} ${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h} Z`;
+    return el("path", { d, fill }, svg);
+  }
+
+  function chartMonthly(data) {
+    const W = 520, H = 230, L = 44, R = 8, T = 14, B = 28, svg = svgBox(W, H);
+    svg.setAttribute("aria-label", "Bar chart of completed orders per month");
+    const max = niceMax(Math.max(...data.map((d) => d.orders))); const bw = (W - L - R) / data.length;
+    for (let i = 0; i <= 4; i++) { const y = T + (H - T - B) * (1 - i / 4);
+      el("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: css("--grid") }, svg);
+      el("text", { x: L - 6, y: y + 4, "text-anchor": "end" }, svg).textContent = fmt(max * i / 4); }
+    data.forEach((d, i) => {
+      const h = (H - T - B) * d.orders / max, x = L + i * bw + 1;
+      const b = bar(svg, x, H - B - h, bw - 2, h, css("--series-1"));
+      const hit = el("rect", { x: L + i * bw, y: T, width: bw, height: H - T - B, fill: "transparent" }, svg);
+      hover(hit, `<b>${new Date(d.month).toLocaleDateString("en-PH", { timeZone: "UTC", month: "long", year: "numeric" })}</b><br>${fmt(d.orders)} orders<br>PHP ${fmt(d.net)} net sales`);
+      if (i % Math.ceil(data.length / 12) === 0) el("text", { x: x + bw / 2 - 1, y: H - 10, "text-anchor": "middle" }, svg).textContent = mon(d.month);
+    });
+    return svg;
+  }
+  function chartHBars(items, opts = {}) {   // items: {label, value, text, color, tip}
+    const W = 520, rowH = 34, L = opts.left || 150, R = 64, T = 6, H = T + items.length * rowH + 4, svg = svgBox(W, H);
+    const max = opts.max || Math.max(...items.map((d) => d.value));
+    items.forEach((d, i) => {
+      const y = T + i * rowH, w = Math.max(2, (W - L - R) * d.value / max);
+      el("text", { x: L - 10, y: y + rowH / 2 + 4, "text-anchor": "end" }, svg).textContent = d.label;
+      bar(svg, L, y + 7, w, rowH - 14, d.color || css("--series-1"), true);
+      const t = el("text", { x: L + w + 6, y: y + rowH / 2 + 4, class: "val" }, svg); t.textContent = d.text;
+      const hit = el("rect", { x: 0, y, width: W, height: rowH, fill: "transparent" }, svg); hover(hit, d.tip || `<b>${d.label}</b><br>${d.text}`);
+    });
+    el("line", { x1: L, x2: L, y1: T, y2: H - 4, stroke: css("--axis") }, svg);
+    return svg;
+  }
+  function chartSegments(earlier, later, labels) {
+    const W = 980, H = 250, L = 44, R = 8, T = 22, B = 34, svg = svgBox(W, H);
+    svg.setAttribute("aria-label", "Grouped bar chart of the 90-day return rate by customer group in two windows");
+    const max = niceMax(Math.max(...earlier.concat(later).map((s) => s.rate)) * 1.12);
+    for (let i = 0; i <= 4; i++) { const y = T + (H - T - B) * (1 - i / 4);
+      el("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: css("--grid") }, svg);
+      el("text", { x: L - 6, y: y + 4, "text-anchor": "end" }, svg).textContent = (100 * max * i / 4).toFixed(0) + "%"; }
+    const gw = (W - L - R) / 3, bw = Math.min(70, gw * 0.28);
+    earlier.forEach((s, i) => {
+      [[s, "--series-1", labels[0]], [later[i], "--series-2", labels[1]]].forEach(([d, c, lab], j) => {
+        const x = L + i * gw + gw / 2 - bw - 1 + j * (bw + 2), h = (H - T - B) * d.rate / max;
+        bar(svg, x, H - B - h, bw, h, css(c));
+        el("text", { x: x + bw / 2, y: H - B - h - 6, "text-anchor": "middle", class: "val" }, svg).textContent = pct(d.rate);
+        const hit = el("rect", { x, y: T, width: bw, height: H - T - B, fill: "transparent" }, svg);
+        hover(hit, `<b>${d.segment}</b><br>${lab}<br>${pct(d.rate)} bought again (${fmt(d.ret)} of ${fmt(d.n)})`);
+      });
+      el("text", { x: L + i * gw + gw / 2, y: H - 12, "text-anchor": "middle" }, svg).textContent = s.segment;
+    });
+    return svg;
+  }
+
+
+  function chartCurve(curve) {
+    const W = 980, H = 250, L = 44, R = 30, T = 22, B = 34, svg = svgBox(W, H);
+    svg.setAttribute("aria-label", "Line chart of the share of new customers who bought again, by days since the first purchase");
+    const max = niceMax(curve[curve.length - 1].rate * 1.1), xmax = curve[curve.length - 1].day;
+    const X = (d) => L + (W - L - R) * d / xmax, Y = (v) => T + (H - T - B) * (1 - v / max);
+    for (let i = 0; i <= 4; i++) { const y = T + (H - T - B) * (1 - i / 4);
+      el("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: css("--grid") }, svg);
+      el("text", { x: L - 6, y: y + 4, "text-anchor": "end" }, svg).textContent = (100 * max * i / 4).toFixed(0) + "%"; }
+    const pts = [{ day: 0, rate: 0, n: 0 }].concat(curve);
+    el("path", { d: pts.map((p, i) => (i ? "L" : "M") + X(p.day) + "," + Y(p.rate)).join(" "), fill: "none", stroke: css("--series-1"), "stroke-width": 2.5, "stroke-linejoin": "round" }, svg);
+    curve.forEach((p) => {
+      el("circle", { cx: X(p.day), cy: Y(p.rate), r: 4, fill: css("--series-1") }, svg);
+      el("text", { x: X(p.day), y: Y(p.rate) - 10, "text-anchor": "middle", class: "val" }, svg).textContent = pct(p.rate);
+      el("text", { x: X(p.day), y: H - 12, "text-anchor": "middle" }, svg).textContent = p.day + " d";
+      const hit = el("rect", { x: X(p.day) - 24, y: T, width: 48, height: H - T - B, fill: "transparent" }, svg);
+      hover(hit, `<b>Within ${p.day} days</b><br>${pct(p.rate)} bought again (${fmt(p.n)} customers)`);
+    });
+    return svg;
+  }
+
+  // ---- results ----
+  let R = null, lists = {}, current = null;
+  function show(r, fileName) {
+    R = r; status(""); $("out").classList.remove("hidden");
+    const s = r.stats, w = r.windows, D = 86400000;
+    // 01 process
+    $("processNote").textContent = `${fileName}: orders from ${date(s.first)} to ${date(s.last)}. The analysis compares customers at two cutoffs, ${date(w.train)} and ${date(w.test)}, and then scores every customer as of ${date(w.now)}.`;
+    const steps = [
+      ["READ", "Rows read", fmt(s.rows), `${s.columns} columns in the export`],
+      ["PRIVACY", "Personal columns removed", fmt(s.droppedColumns), `Names, phones, addresses, tax info and notes. Usernames replaced with codes.`],
+      ["ORDERS", "Orders", fmt(s.orders), `${fmt(s.noUsername)} without a buyer and ${fmt(s.zeroValue)} with zero value set aside`],
+      ["OCCASIONS", "Purchase occasions", fmt(s.occasions), "Orders within 3 hours of each other count as one shopping trip"],
+      ["CUSTOMERS", "Customers", fmt(s.customers), "One record per customer, built only from what was known at each cutoff"],
+      ["CHECK", "Customers checked", fmt(r.counts.test), `${fmt(r.counts.testRet)} bought again within 90 days of ${date(w.test)}`],
+    ];
+    $("steps").innerHTML = steps.map(([k, t, v, d]) => `<li class="done"><div class="k">${k}</div><div class="t">${t}</div><div class="v">${v}</div><div class="d">${esc(d)}</div></li>`).join("");
+    if (s.unknownRegions.length) $("processNote").textContent += ` Note: ${s.unknownRegions.length} region label(s) were not recognized and are left out of the region comparison.`;
+
+    // 02 profile (customers at the later cutoff, whose outcome is known)
+    const p = r.profile;
+    $("profileNote").textContent = `Customers who had bought at least once before ${date(w.train)}.`;
+    const tiles = [
+      ["Customers", fmt(p.customers), `with a purchase before ${date(w.train)}`],
+      ["Bought only once", pct(p.oneTime), "one purchase occasion so far"],
+      ["Median total spent", "PHP " + fmt(p.medMonetary, 2), "per customer, after refunds"],
+      ["Median days since last purchase", fmt(p.medRecency), `as of ${date(w.train)}`],
+    ];
+    $("tiles").innerHTML = tiles.map(([l, v, n]) => `<div class="card tile"><div class="label">${l}</div><div class="val">${v}</div><div class="note">${n}</div></div>`).join("");
+    $("chMonthly").replaceChildren(chartMonthly(r.monthly));
+    $("chRegion").replaceChildren(chartHBars(p.regions.map((g) => ({ label: g.region, value: g.share, text: pct(g.share) }))));
+
+
+    // 03 repeat value and timing
+    const rp = r.repeat, c90 = rp.curve.find((x) => x.day === 90), c180 = rp.curve.find((x) => x.day === 180), c30 = rp.curve.find((x) => x.day === 30);
+    $("repeatNote").textContent = "This section describes the customers; it does not test a hypothesis. A purchase occasion is a shopping trip, so orders placed within 3 hours of each other count once.";
+    $("repeatTiles").innerHTML = [
+      ["Customers who bought more than once", pct(rp.repeatShare), `${fmt(rp.repeatCustomers)} of ${fmt(rp.customers)} customers`],
+      ["Share of net sales from them", pct(rp.revenueShare), "after refunds, over the whole file"],
+      ["Typical wait for the second purchase", fmt(rp.medianDays) + " days", `median, among customers who did come back`],
+    ].map(([l, v, n]) => `<div class="card tile"><div class="label">${l}</div><div class="val">${v}</div><div class="note">${n}</div></div>`).join("");
+    $("curveNote").textContent = `Based on ${fmt(rp.cohort)} customers whose first purchase was at least 180 days before the last order in the file.`;
+    $("chCurve").replaceChildren(chartCurve(rp.curve));
+    $("repeatCall").textContent = `${pct(rp.within30OfRepeaters, 0)} of the customers who came back did so within 30 days, and ${pct(c90.rate / c180.rate, 0)} of those who came back within 180 days had already done so by day 90. Between day 90 and day 180 only ${((c180.rate - c90.rate) * 100).toFixed(1)} more points of customers came back, so follow-up has the most effect in the first months after the first purchase.`;
+
+    // 04 segments
+    const what = { "Repeat buyers": "Two or more shopping trips.", "Recent one-time buyers": "One trip, made recently.", "Lapsed one-time buyers": "One trip, made long ago." };
+    $("segCards").innerHTML = r.segments.now.map((g, i) => { const t = r.segments.test[i];
+      return `<div class="card seg" style="--c:var(${SEGCOL[g.segment]})"><div class="share">Today: ${pct(g.share)} of customers · ${fmt(g.n)}</div>
+      <h3 style="margin:6px 0 0">${g.segment}</h3><div class="rate">${pct(t.rate)}</div><div class="share">bought again within 90 days of ${date(w.test)}</div>
+      <div class="what">${what[g.segment]} Today: median ${fmt(g.medRecency)} days since the last trip; median PHP ${fmt(g.medMonetary, 2)} spent.</div></div>`; }).join("");
+    const labs = [`Earlier window (90 days from ${date(w.train)})`, `Later window (90 days from ${date(w.test)})`];
+    $("segKey").innerHTML = `<span class="key"><i style="background:var(--series-1)"></i>${labs[0]}</span><span class="key"><i style="background:var(--series-2)"></i>${labs[1]}</span>`;
+    $("chSeg").replaceChildren(chartSegments(r.segments.train, r.segments.test, labs));
+
+    // 04 factors
+    const ft = r.factors.train, fl = r.factors.test;
+    const dec = (f) => (f.reject ? (f.meaningful ? '<span class="pill yes">Meaningful link</span>' : "Significant, but weak") : '<span class="muted">No link found</span>');
+    const rates = (f) => f.key === "region_group" ? f.rows.map((x) => `${x.v} ${pct(x.ret / x.n)}`).join(" · ")
+      : `${pct(f.rows.find((x) => x.v === 1)?.ret / f.rows.find((x) => x.v === 1)?.n)} with · ${pct(f.rows.find((x) => x.v === 0)?.ret / f.rows.find((x) => x.v === 0)?.n)} without`;
+    $("factorTable").innerHTML = `<thead><tr><th>Factor</th><th>Bought again (earlier window)</th><th class="r">χ²</th><th class="r">Cramér's V</th><th>Earlier window</th><th>Later window</th></tr></thead><tbody>` +
+      ft.map((f, i) => `<tr><td>${f.label}</td><td>${rates(f)}</td><td class="r">${f.chi.toFixed(2)}</td><td class="r">${f.V.toFixed(3)}</td><td>${dec(f)}</td><td>${dec(fl[i])}</td></tr>`).join("") + "</tbody>";
+    const strong = ft.filter((f) => f.meaningful);
+    $("factorNote").textContent = strong.length
+      ? `${strong.map((f) => f.label).join(", ")} reached the study's threshold for a meaningful link.`
+      : `None of the eight factors is meaningfully linked to coming back (largest Cramér's V ${Math.max(...ft.map((f) => f.V)).toFixed(3)}). How often and how recently a customer bought matter far more, which is why the lists below rank customers by those.`;
+
+    // 05 model check
+    const c = r.check;
+    $("checkNote").textContent = `The model (logistic regression, as in the study) learned from customers at ${date(w.train)} and was then checked on what customers actually did after ${date(w.test)}. It is compared with a simple rule (${c.baseline.rule.minTrips} or more trips and a purchase within the last ${c.baseline.rule.maxDays} days) and with random choice.`;
+    $("chCheck").replaceChildren(chartHBars([
+      { label: "Prediction model", value: c.lr.prauc, text: c.lr.prauc.toFixed(3), color: css("--series-1"),
+        tip: "<b>Prediction model</b><br>Logistic regression, as in the study" },
+      { label: "Simple ranking", value: c.rf.prauc, text: c.rf.prauc.toFixed(3), color: css("--teal"),
+        tip: "<b>Simple ranking</b><br>More shopping trips first, then the most recent. No model." },
+      { label: "Simple rule", value: c.baseline.prauc, text: c.baseline.prauc.toFixed(3), color: css("--axis"),
+        tip: `<b>Simple rule</b><br>${c.baseline.rule.minTrips} or more trips and a purchase within ${c.baseline.rule.maxDays} days` },
+      { label: "Random choice", value: c.baseRate, text: c.baseRate.toFixed(3), color: css("--axis"),
+        tip: "<b>Random choice</b><br>Equals the share of customers who bought again" },
+    ], { left: 130 }));
+    $("liftTiles").innerHTML = `<div class="tile"><div class="label">Bought again among the top 10%</div><div class="val">${pct(c.lr.top.rate)}</div><div class="note">against ${pct(c.baseRate)} of all customers</div></div>
+      <div class="tile"><div class="label">Times more likely than average</div><div class="val">${c.lr.top.lift.toFixed(2)}×</div><div class="note">${pct(c.lr.top.share)} of all returners were in this 10%</div></div>`;
+    const lapsed = c.bySegment.find((x) => x.segment === "Lapsed one-time buyers");
+    $("segFound").textContent = `Blind spot: of the ${fmt(lapsed.returners)} lapsed one-time buyers who came back, ${fmt(lapsed.found)} were in the top 10%. Reach this group with low-cost broadcasts, not individual messages.`;
+
+    // rolling check: model against the simple ranking on every month the file allows
+    const sign = (v) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(3);
+    $("rollTable").innerHTML = `<thead><tr><th>Check date</th><th class="r">Customers</th><th class="r">Bought again</th><th class="r">Prediction model</th><th class="r">Simple ranking</th><th class="r">Model − ranking</th><th class="r">Simple rule</th><th class="r">Random choice</th></tr></thead><tbody>` +
+      c.rolling.map((x) => `<tr><td>${date(x.testCut)}</td><td class="r">${fmt(x.customers)}</td><td class="r">${fmt(x.returners)}</td><td class="r"><b>${x.lr.toFixed(3)}</b></td><td class="r">${x.ranking.toFixed(3)}</td><td class="r">${sign(x.lr - x.ranking)}</td><td class="r">${x.rule.toFixed(3)}</td><td class="r">${x.baseRate.toFixed(3)}</td></tr>`).join("") + "</tbody>";
+    const v = c.versusRanking, n = c.rolling.length, beatsRule = c.rolling.filter((x) => x.lr > x.rule && x.lr > x.baseRate).length;
+    const MEANINGFUL = 0.005;   // the study's bar for a meaningful PR-AUC gain (Section 3.6)
+    const gainTxt = `On average the model scored ${sign(v.mean)} against the simple ranking (95% interval ${sign(v.lo)} to ${sign(v.hi)}) and was ahead in ${v.ahead} of ${n} ${n === 1 ? "check" : "checks"}.`;
+    $("rollNote").textContent = `The model beat the simple rule and random choice in ${beatsRule} of ${n} ${n === 1 ? "check" : "checks"}. ` + gainTxt + " " +
+      (v.mean >= MEANINGFUL && v.lo > 0 ? "The model ranks customers meaningfully better than the simple ranking, so use the model's lists."
+        : v.mean <= -MEANINGFUL && v.hi < 0 ? "The simple ranking did better than the model on this file. Treat the model's lists with caution and prefer the ranking."
+        : `The difference is below ${MEANINGFUL}, the size the study treats as meaningful, so the two are about level. The model's lists can be used, and if the model cannot be run, sorting customers by number of trips and then by the latest purchase works almost as well.`);
+
+    // calibration: chance of buying again, checked on the later window
+    const cal = c.calibration.platt, raw = c.calibration.raw;
+    $("calTiles").innerHTML = [
+      ["Top 10%: predicted chance", pct(cal.topPredicted), `actual: ${pct(cal.topObserved)} bought again`],
+      ["All customers: predicted chance", pct(cal.predicted), `actual: ${pct(cal.observed)} bought again`],
+      ["Raw score, for comparison", raw.predicted.toFixed(3), "average raw score; it is not a chance"],
+    ].map(([l, val, note]) => `<div class="tile"><div class="label">${l}</div><div class="val">${val}</div><div class="note">${note}</div></div>`).join("");
+    const shift = cal.observed - cal.predicted, rateUp = r.drift[0].later > r.drift[0].earlier;
+    const topGap = Math.abs(cal.topObserved - cal.topPredicted);
+    $("calNote").textContent = (topGap < 0.03 ? "For the customers most likely to return, the chance was close to what happened. " : `For the customers most likely to return, the chance was off by ${(100 * topGap).toFixed(1)} points. `) +
+      (Math.abs(shift) < 0.005 ? "Overall it also matched what happened."
+        : (shift > 0) === rateUp
+          ? `Overall it was ${shift > 0 ? "lower" : "higher"} than what happened, because the shop's return rate ${rateUp ? "rose" : "fell"} between the two windows (${pct(r.drift[0].earlier)} to ${pct(r.drift[0].later)}). This is why the chances in the lists below are refitted on the latest complete 90 days.`
+          : `Overall it was ${shift > 0 ? "lower" : "higher"} than what happened (${pct(cal.predicted)} against ${pct(cal.observed)}). This is why the chances in the lists below are refitted on the latest complete 90 days.`);
+
+    // 07 drift between the windows
+    $("driftSub").textContent = `Share of customers at the earlier cutoff (${date(w.train)}) and the later cutoff (${date(w.test)}). The model learns from the past, so a large change in the shop's customers means the lists should be read with more care.`;
+    $("driftTable").innerHTML = `<thead><tr><th>Share of customers</th><th class="r">${date(w.train)}</th><th class="r">${date(w.test)}</th><th class="r">Change (points)</th><th></th></tr></thead><tbody>` +
+      r.drift.map((d) => `<tr class="${d.large ? "mark" : ""}"><td>${d.label}</td><td class="r">${pct(d.earlier)}</td><td class="r">${pct(d.later)}</td><td class="r">${(d.change >= 0 ? "+" : "−") + Math.abs(100 * d.change).toFixed(1)}</td><td>${d.large ? '<span class="pill warn">Large change</span>' : ""}</td></tr>`).join("") + "</tbody>";
+    const big = r.drift.filter((d) => d.large);
+    $("driftNote").textContent = big.length
+      ? `${big.length} ${big.length === 1 ? "share" : "shares"} changed by 10 points or more: ${big.map((d) => d.label.toLowerCase()).join("; ")}. Before using the lists, check whether the lateness and discount settings still fit the shop, and keep the hold-out groups so the effect can be measured.`
+      : "No share changed by 10 points or more, so the lists rest on a stable picture of the shop.";
+
+    // 06 lists
+    const now = r.now;
+    const byRank = now.slice().sort((a, b) => a.rank - b.rank);
+    lists = {
+      invite: { name: "Invite to LIVE", rows: byRank.slice(0, Math.round(0.1 * now.length)),
+        note: "Top 10 percent of customers by predicted chance of buying again. Send a personal invitation or follow-up before each LIVE session." },
+      second: { name: "Second-order prompt", rows: byRank.filter((x) => x.frequency === 1 && x.recency <= 30),
+        note: "Customers with one purchase made within the last 30 days. The chance of a second purchase falls quickly after the first month, so prompt them now." },
+      preorder: { name: "Pre-order updates", rows: byRank.filter((x) => x.preorder_last === 1 && x.recency <= 30),
+        note: "Customers whose latest purchase, within the last 30 days, included a pre-order item. Pre-order buyers came back less often; give them clear dispatch dates and status updates." },
+      lapsed: { name: "Lapsed buyers", rows: byRank.filter((x) => x.segment === "Lapsed one-time buyers"),
+        note: "One purchase, made long ago. Individual messages are not worth the effort for this group: post LIVE schedules and announcements instead. The list is for reference and for counting returns later." },
+    };
+    // Each list gets its own copy of the rows, so a customer on two lists keeps a separate random draw in each
+    Object.values(lists).forEach((l, i) => { l.rows = l.rows.map((c) => ({ ...c })); holdout(l.rows, 42 + i); });
+    $("tabs").innerHTML = Object.entries(lists).map(([k, l]) => `<button class="tab" role="tab" data-k="${k}" aria-selected="false">${l.name} · ${fmt(l.rows.length)}</button>`).join("");
+    $("tabs").querySelectorAll(".tab").forEach((b) => (b.onclick = () => pick(b.dataset.k)));
+    pick("invite");
+    plan();
+
+    $("resTable").innerHTML = ""; $("resFoot").textContent = ""; $("listErr").classList.add("hidden");
+    $("foot").innerHTML = `Method: BALIK-SUKI study (CRISP-DM). Purchase occasion = orders within ${BalikEngine.constants.T1_HOURS} hours; outcome = buying again within ${BalikEngine.constants.N_DAYS} days; lateness = above the 75th percentile of the region group or order type; logistic regression with L2 penalty (C = ${BalikEngine.constants.LR_C}) and balanced class weights; chance of buying again = Platt scaling fitted on out-of-fold scores of the latest complete 90 days; K-Means with k = ${BalikEngine.constants.K}; random seed ${BalikEngine.constants.SEED}. Results are associations from past orders and do not show cause and effect; only the hold-out comparison in section 09 tests whether an action works.`;
+    $("out").scrollIntoView({ behavior: "smooth" });
+  }
+  function holdout(rows, seed) {   // random 10% hold-out, reproducible
+    let a = seed; const rnd = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const idx = rows.map((_, i) => i); for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    const k = Math.round(0.1 * rows.length); rows.forEach((r) => (r.group = "Contact")); idx.slice(0, k).forEach((i) => (rows[i].group = "Hold out"));
+  }
+  const COLS = [["group", "Action"], ["id", "Customer code"], ["lastOrderId", "Latest order ID"], ["lastOrderAt", "Latest order"], ["frequency", "Shopping trips"], ["recency", "Days since last trip"], ["segment", "Customer group"], ["chance", "Chance of buying again"], ["rank", "Rank"]];
+  const RIGHT = ["frequency", "recency", "rank", "chance"];
+  function renderTable(rows) {
+    const cell = (r, c) => c === "group" ? `<span class="pill ${r.group === "Hold out" ? "hold" : "yes"}">${r.group}</span>` : c === "lastOrderAt" ? date(r[c]) : c === "chance" ? pct(r[c]) : esc(r[c]);
+    return `<thead><tr>${COLS.map(([c, h]) => `<th class="${RIGHT.includes(c) ? "r" : ""}">${h}</th>`).join("")}</tr></thead><tbody>` +
+      rows.slice(0, 25).map((r) => `<tr>${COLS.map(([c]) => `<td class="${RIGHT.includes(c) ? "r" : ""}">${cell(r, c)}</td>`).join("")}</tr>`).join("") + "</tbody>";
+  }
+  function pick(k) {
+    current = k; const l = lists[k];
+    $("tabs").querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", b.dataset.k === k));
+    $("listNote").textContent = l.note;
+    $("listTable").innerHTML = renderTable(l.rows);
+    const ho = l.rows.filter((r) => r.group === "Hold out").length;
+    $("listFoot").textContent = `${fmt(l.rows.length)} customers: ${fmt(l.rows.length - ho)} to contact, ${fmt(ho)} held out. ${l.rows.length > 25 ? "The first 25 are shown; the download has all of them." : ""} The chance is the chance of buying again within 90 days if the shop does nothing different.`;
+  }
+  function download(rows, name) {
+    const listDate = new Date(R.windows.now).toISOString().slice(0, 10);
+    const head = COLS.map(([, h]) => h).concat(["Score", "List date"]);
+    const lines = [head.join(",")].concat(rows.map((r) => COLS.map(([c]) => c === "lastOrderAt" ? new Date(r[c]).toISOString().slice(0, 10) : c === "lastOrderId" ? `="${r[c]}"` : c === "chance" ? (100 * r[c]).toFixed(1) + "%" : `"${String(r[c]).replace(/"/g, '""')}"`).concat([r.score.toFixed(4), listDate]).join(",")));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv" }));
+    a.download = `balik-suki_${name}_${listDate}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  $("dl").onclick = () => { const l = lists[current]; if (l) download(l.rows, current); };
+
+  // ---- voucher planner: contact a customer when chance x profit exceeds the cost (Section 5.2) ----
+  let planRows = [];
+  function plan() {
+    if (!R) return;
+    const cost = Math.max(0, +$("cost").value || 0), margin = Math.max(0, +$("margin").value || 0);
+    if (!(margin > 0)) { $("planTiles").innerHTML = ""; $("planNote").textContent = "Enter the profit on a repeat purchase (more than zero)."; planRows = []; $("dlPlan").disabled = true; return; }
+    const cut = cost / margin;
+    planRows = R.now.filter((c) => c.chance >= cut).sort((a, b) => a.rank - b.rank).map((c) => ({ ...c }));
+    holdout(planRows, 46);
+    const contact = planRows.filter((x) => x.group === "Contact"), exp = contact.reduce((a, x) => a + x.chance, 0);
+    $("planTiles").innerHTML = [
+      ["Break-even chance", pct(cut), `PHP ${fmt(cost)} ÷ PHP ${fmt(margin)}`],
+      ["Customers worth a voucher", fmt(planRows.length), `${pct(planRows.length / R.now.length)} of all customers; ${fmt(contact.length)} to contact, ${fmt(planRows.length - contact.length)} held out`],
+      ["Expected to buy again anyway", fmt(exp, 0), contact.length ? `average chance ${pct(exp / contact.length)} among those contacted` : "no one above the break-even chance"],
+    ].map(([l, val, note]) => `<div class="tile"><div class="label">${l}</div><div class="val">${val}</div><div class="note">${note}</div></div>`).join("");
+    $("dlPlan").disabled = !planRows.length;
+    $("planNote").textContent = planRows.length
+      ? `Spending PHP ${fmt(contact.length * cost)} on ${fmt(contact.length)} vouchers is covered if those customers' repeat purchases bring PHP ${fmt(exp * margin)} of profit. The chance assumes the shop does nothing different; the hold-out group shows how many extra purchases the voucher really adds.`
+      : `No customer has a chance of buying again above ${pct(cut)}. At this cost, a voucher is not expected to pay for itself; use low-cost broadcasts instead.`;
+  }
+  ["input", "change"].forEach((e) => { $("cost").addEventListener(e, plan); $("margin").addEventListener(e, plan); });
+  $("dlPlan").onclick = () => planRows.length && download(planRows, "voucher");
+
+  // ---- results of earlier lists: Contact against Hold out, using the newly uploaded export ----
+  $("pickList").onclick = () => $("listFile").click();
+  $("listFile").onchange = async () => {
+    const files = [...$("listFile").files]; $("listFile").value = ""; $("listErr").classList.add("hidden");
+    if (!R || !files.length) return;
+    const out = [], errs = [];
+    for (const f of files) {
+      try {
+        const m = /(\d{4})-(\d{2})-(\d{2})/.exec(f.name), fileDate = m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : null;
+        const rows = BalikEngine.parseCSV(await f.text());
+        out.push({ name: f.name, ...BalikEngine.checkList(R.lookup, rows, R.stats.last, fileDate) });
+      } catch (e) { errs.push(`${f.name}: ${e.message}`); }
+    }
+    if (errs.length) { $("listErr").textContent = errs.join(" "); $("listErr").classList.remove("hidden"); }
+    if (!out.length) return;
+    const reading = (x) => x.lo > 0 ? '<span class="pill yes">Action helps</span>'
+      : x.hi < 0 ? '<span class="pill hold">Contacted bought less</span>'
+      : x.days < 90 ? '<span class="pill warn">Too early to tell</span>' : '<span class="pill">No clear difference</span>';
+    $("resTable").innerHTML = `<thead><tr><th>List</th><th>List date</th><th class="r">Days so far</th><th class="r">Contacted: bought again</th><th class="r">Held out: bought again</th><th class="r">Difference (95% interval)</th><th>Reading</th></tr></thead><tbody>` +
+      out.map((x) => `<tr><td>${esc(x.name)}</td><td>${date(x.date)}</td><td class="r">${x.days} of 90</td><td class="r">${pct(x.contact.ret / x.contact.n)} <span class="muted">(${fmt(x.contact.ret)} of ${fmt(x.contact.n)})</span></td><td class="r">${pct(x.hold.ret / x.hold.n)} <span class="muted">(${fmt(x.hold.ret)} of ${fmt(x.hold.n)})</span></td><td class="r">${pts(x.diff)} points (${pts(x.lo)} to ${pts(x.hi)})</td><td>${reading(x)}</td></tr>`).join("") + "</tbody>";
+    const missing = out.reduce((a, x) => a + x.missing, 0);
+    $("resFoot").textContent = `"Action helps" means the contacted group bought again more often and the whole 95% interval is above zero; because the hold-out group was chosen at random, this difference shows the effect of the action. Hold-out groups are small, so a clear result may need several months of lists.` +
+      (missing ? ` ${fmt(missing)} customers could not be found in this export (their latest order is no longer in it) and were left out.` : "");
+  };
+})();
+</script>
+</body>
+</html>
